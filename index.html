@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 </head>
 <body>
-<title>Valencia Heritage Atlas</title>
+<title>Spain Heritage Atlas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday, a night walk through the old city
-   IDEA a holographic architect's model table beside a printed city plan of Ciutat Vella
+/* VOICE everyday, a night walk through four Spanish cities
+   IDEA a holographic architect's model table beside a city plan, with a route map of Spain to hop between cities
    PICTURE each building drawn in light as a rotating 3D model with numbered annotations
-   COLOUR deep Turia-garden teal ground, cream ink, Valencian orange lead, gold and azulejo blue support
+   COLOUR deep teal ground, cream ink, one accent per city (Valencia orange, Barcelona sea blue, Seville albero gold, Madrid crimson)
    TYPE Unbounded (display) + Manrope (text)
-   LAYOUT laptop: model stage left 56%, map + timeline + history right; phone: stage, history, map stacked */
+   LAYOUT laptop: model stage left 56%, Spain switcher + street map + timeline + history right; phone: stage, switcher, history, map */
 :root{color-scheme:dark;--bg:#0b2526;--panel:#0f3032;--line:#21504f;--ink:#f3ead9;--mute:#a9c0b8;--or:#ff6a2b;--gold:#f5c04a;--blue:#7fb2ff;--park:#164a3c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -26,35 +26,79 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stage{position:relative;overflow:hidden;background:radial-gradient(120% 80% at 50% 70%,#14403f 0%,#0b2526 55%,#071a1b 100%)}
 .stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none}
 #labels{position:absolute;inset:0;pointer-events:none}
-.hs{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px;font-weight:600;transition:opacity .3s}
-.hs i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--or);color:#1b0d05;font-size:12px;font-weight:700;box-shadow:0 0 0 4px rgba(255,106,43,.25)}
-.hs span{background:rgba(7,26,27,.82);border:1px solid var(--line);padding:3px 9px;border-radius:6px;max-width:240px;white-space:normal;line-height:1.3}
+.hs{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;transition:opacity .3s}
+.hs i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--or);color:#140a04;font-size:12px;font-weight:700;box-shadow:0 0 0 4px color-mix(in srgb,var(--or) 25%,transparent)}
+.hs span{background:rgba(7,26,27,.84);border:1px solid var(--line);padding:3px 9px;border-radius:6px;max-width:240px;line-height:1.3}
 .stage.narrow .hs span{display:none}
+.ctag{position:absolute;top:max(16px,env(safe-area-inset-top,0px));left:max(4vw,16px,env(safe-area-inset-left,0px));pointer-events:none}
+.ctag b{display:block;font:700 clamp(30px,4.6vw,64px)/1 Unbounded,sans-serif;letter-spacing:-.03em;color:color-mix(in srgb,var(--or) 70%,transparent)}
+.ctag span{color:var(--mute);font-size:14px}
 .cap{position:absolute;left:max(4vw,16px,env(safe-area-inset-left,0px));bottom:max(22px,env(safe-area-inset-bottom,0px));right:170px;pointer-events:none}
-.cap h2{font-size:clamp(26px,3.6vw,46px);font-weight:700}
+.cap h2{font-size:clamp(24px,3.4vw,44px);font-weight:700}
 .cap p{margin:.5em 0 0;color:var(--gold);font-weight:600}
 .nav{position:absolute;right:max(3vw,16px,env(safe-area-inset-right,0px));bottom:max(22px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px}
 .nav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(15,48,50,.85);font-size:20px}
 .nav button:hover{border-color:var(--or)}
-.nav button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+button:focus-visible,.mk:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 .nav b{font-variant-numeric:tabular-nums;font-size:14px;min-width:48px;text-align:center;color:var(--mute)}
 .hint{position:absolute;top:max(18px,env(safe-area-inset-top,0px));right:max(3vw,16px);color:var(--mute);font-size:13px}
-.side{overflow-y:auto;border-left:1px solid var(--line);padding:28px max(3vw,16px,env(safe-area-inset-right,0px)) 40px max(3vw,16px);display:flex;flex-direction:column;gap:18px}
+.side{overflow-y:auto;border-left:1px solid var(--line);padding:24px max(3vw,16px,env(safe-area-inset-right,0px)) 40px max(3vw,16px);display:flex;flex-direction:column;gap:18px}
 .side>*{flex:none}
-.side header h1{font-size:clamp(28px,2.6vw,38px)}
-.side header p{margin:.6em 0 0;color:var(--mute);max-width:56ch}
-.map{position:relative;height:clamp(280px,42vh,440px);border-radius:12px;background:#0d2c2d;border:1px solid var(--line);overflow:hidden}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;align-items:center}
+.hd h1{font-size:clamp(26px,2.4vw,36px)}
+.hd p{margin:.6em 0 0;color:var(--mute)}
+#spain{width:100%;height:auto;display:block}
+#spain .land{fill:#123a3a;stroke:#2b5f5c;stroke-width:1}
+#spain .cd{cursor:pointer}
+#spain .cd circle{fill:var(--bg);stroke-width:2.5}
+#spain .cd.on circle{stroke-width:0}
+#spain .cd text{font:700 11px Manrope,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+#spain .fly{fill:none;stroke-width:2;stroke-dasharray:4 5;animation:fly 1.2s ease-out}
+@keyframes fly{from{stroke-dashoffset:300;opacity:1}to{stroke-dashoffset:0;opacity:.9}}
+.cities{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.cities button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 12px;text-align:left;display:grid;gap:2px;min-height:44px}
+.cities button b{font:700 14px Unbounded,sans-serif;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cities button span{font-size:13px;color:var(--mute)}
+.cities button.on{background:color-mix(in srgb,var(--c) 22%,var(--panel));border-color:var(--c)}
+.cities button:hover{border-color:var(--c)}
+.cities button i{display:block;width:22px;height:4px;border-radius:2px;background:var(--c);margin-bottom:4px}
+.map{position:relative;height:clamp(300px,44vh,460px);border-radius:12px;background:#0d2c2d;border:1px solid var(--line);overflow:hidden}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
+.lf{position:absolute;inset:0;visibility:hidden;background:#0d2c2d}
+.map.live .lf{visibility:visible}
+.map.live svg{display:none}
 .mk{cursor:pointer}
 .mk circle.b{fill:var(--panel);stroke:var(--or);stroke-width:1.5}
 .mk text{fill:var(--ink);font:700 11px Manrope,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .mk.on circle.b{fill:var(--or)}
-.mk.on text{fill:#1b0d05}
+.mk.on text{fill:#140a04}
 .mk:hover circle.b{stroke:var(--gold);stroke-width:2.5}
 .pulse{fill:none;stroke:var(--or);stroke-width:2;animation:pl 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pl{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(2.4)}}
 .tip{fill:var(--ink);font:600 12px Manrope,sans-serif;paint-order:stroke;stroke:#0d2c2d;stroke-width:4px}
-.tl{position:relative;height:74px;margin:0 6px}
+/* minimal Leaflet layout, inlined */
+.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-tile-container,.leaflet-map-pane svg,.leaflet-zoom-box{position:absolute;left:0;top:0}
+.leaflet-container{overflow:hidden;font:12px Manrope,sans-serif;-webkit-tap-highlight-color:transparent;outline:0}
+.leaflet-container img.leaflet-tile,.lf img{max-width:none!important;max-height:none!important}
+.leaflet-tile{user-select:none;visibility:hidden}
+.leaflet-tile-loaded{visibility:inherit}
+.leaflet-zoom-animated{transform-origin:0 0}
+.leaflet-zoom-anim .leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}
+.leaflet-pane{z-index:400}.leaflet-tile-pane{z-index:200}.leaflet-marker-pane{z-index:600}
+.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}
+.leaflet-top{top:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}.leaflet-right{right:0}
+.leaflet-control{position:relative;z-index:800;pointer-events:auto;float:left;clear:both}
+.leaflet-right .leaflet-control{float:right}
+.leaflet-grab{cursor:grab}.leaflet-dragging .leaflet-grab{cursor:grabbing}
+.leaflet-control-zoom{margin:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.leaflet-control-zoom a{display:block;width:32px;height:32px;line-height:30px;text-align:center;text-decoration:none;font-size:18px;background:var(--panel);color:var(--ink)}
+.leaflet-control-zoom a+a{border-top:1px solid var(--line)}
+.leaflet-control-attribution{background:rgba(11,37,38,.8);color:var(--mute);padding:1px 6px;font-size:11px}
+.leaflet-control-attribution a{color:var(--blue)}
+.lmw{background:none;border:0}
+.lm{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--panel);border:2px solid var(--or);color:var(--ink);font:700 11px Manrope,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
+.lm.on{background:var(--or);color:#140a04;transform:scale(1.25);box-shadow:0 0 0 6px color-mix(in srgb,var(--or) 30%,transparent)}
+.tl{position:relative;height:74px;margin:0 8px}
 .tl .ax{position:absolute;left:0;right:0;top:44px;height:1px;background:var(--line)}
 .tl .tk{position:absolute;top:50px;font-size:12px;color:var(--mute);transform:translateX(-50%)}
 .tl button{position:absolute;width:14px;height:14px;padding:0;border-radius:50%;border:2px solid var(--or);background:var(--bg);transform:translate(-50%,-50%)}
@@ -68,8 +112,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .info p{margin:.8em 0;max-width:62ch}
 .info ol{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
 .info li{display:flex;gap:10px;align-items:flex-start}
-.info li i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:var(--or);color:#1b0d05;font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}
-.info a{color:var(--blue);font-weight:600}
+.info li i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:var(--or);color:#140a04;font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.info a,.src a{color:var(--blue);font-weight:600}
 .src{font-size:13px;color:var(--mute)}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
 @media(max-width:820px){
@@ -78,43 +122,53 @@ button{font:inherit;color:inherit;cursor:pointer}
  .app{display:block}
  .stage{height:62svh;min-height:380px}
  .side{border-left:0;overflow:visible;padding-top:20px}
- .side header{order:-1}
- .info{order:0}
- .map{order:1}
- .tl{order:2}
- .src{order:3}
+ .info{order:1}
+ .map{order:2}
+ .tl{order:3}
+ .src{order:4}
  .cap{right:16px;bottom:84px}
  .nav{left:max(16px,env(safe-area-inset-left,0px));right:auto}
 }
-@media(prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}}
+@media(max-width:520px){
+ .hd{grid-template-columns:minmax(0,1fr) 130px;gap:10px}
+ .hd p{font-size:14px}
+
+}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}#spain .fly{animation:none}}
 </style>
 
 <div class="app">
   <section class="stage" id="stage">
     <div class="load" id="load">Drawing the city in light…</div>
     <div id="labels"></div>
+    <div class="ctag"><b id="ctName">Valencia</b><span id="ctSub"></span></div>
     <div class="hint">Drag to orbit · scroll to zoom</div>
-    <div class="cap"><h2 id="capName">Valencia</h2><p id="capYear"></p></div>
-    <div class="nav"><button id="prev" aria-label="Previous building">‹</button><b id="count">1 / 14</b><button id="next" aria-label="Next building">›</button></div>
+    <div class="cap"><h2 id="capName"></h2><p id="capYear"></p></div>
+    <div class="nav"><button id="prev" aria-label="Previous building">‹</button><b id="count"></b><button id="next" aria-label="Next building">›</button></div>
   </section>
   <aside class="side">
-    <header>
-      <h1>Valencia Heritage Atlas</h1>
-      <p>Fourteen historic buildings of the old walled city and its edge, each redrawn as a model of light. Pick one on the map or the timeline.</p>
-    </header>
-    <div class="map" id="map" aria-label="Map of central Valencia"><svg id="msvg"></svg></div>
+    <div class="hd">
+      <div><h1>Spain Heritage Atlas</h1><p>Historic buildings of Valencia, Barcelona, Seville and Madrid, each redrawn as a model of light. Pick a city on the map of Spain.</p></div>
+      <svg id="spain" viewBox="0 0 200 164" role="group" aria-label="Choose a city"></svg>
+    </div>
+    <div class="cities" id="cities"></div>
+    <div class="map" id="map" aria-label="Street map"><svg id="msvg"></svg><div class="lf" id="lf"></div></div>
     <div class="tl" id="tl"></div>
     <article class="info" id="info"></article>
-    <p class="src">History summarised from Wikipedia (English and Spanish editions). Models are artistic interpretations, not to scale. Map is a simplified plan; river and wall lines are approximate.</p>
+    <p class="src">History summarised from Wikipedia (English and Spanish editions). Models are artistic interpretations, not to scale. Street map © OpenStreetMap contributors, © CARTO; where tiles can’t load, a simplified plan is drawn instead. <a href="https://github.com/saadsaifse/valencia-heritage-atlas" target="_blank" rel="noopener">Source on GitHub</a></p>
   </aside>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const W='https://en.wikipedia.org/wiki/',E='https://es.wikipedia.org/wiki/';
-const D=[
+const CITIES=[
+{id:'valencia',n:'Valencia',acc:'#ff6a2b',lat:39.47,lon:-0.376,
+ feat:{poly:[[[-0.384,39.4757],[-0.3826,39.4792],[-0.3793,39.4803],[-0.376,39.48],[-0.3718,39.4794],[-0.3688,39.4772],[-0.3676,39.4742],[-0.3686,39.4715],[-0.3722,39.4688],[-0.3772,39.4678],[-0.3818,39.4694],[-0.3846,39.4724]],'Old city wall, razed 1865'],park:[[[-0.392,39.4806],[-0.384,39.4812],[-0.379,39.4814],[-0.3755,39.481],[-0.3715,39.48],[-0.3685,39.4785],[-0.366,39.476],[-0.364,39.473],[-0.362,39.47],[-0.3595,39.4665]],'Jardí del Túria',160]},
+ B:[
 {id:'catedral',k:'cathedral',n:'Valencia Cathedral',v:'La Seu · Plaça de la Reina',y:1262,yl:'1262 onward',lat:39.47583,lon:-0.375,style:'Valencian Gothic',arch:'Arnau Vidal; Baldomar & Pere Compte',url:W+'Valencia_Cathedral',
  t:['Raised on the site of the city’s mosque after Jaume I took Valencia in 1238; ground was broken on 22 June 1262. The core is Valencian Gothic, with Romanesque doors and Baroque and Neoclassical layers added over five centuries.','In 1459 the nave was extended by the “Arcada Nova”, joining the church to the old chapter house and the free-standing Micalet bell tower. A chapel keeps the Holy Chalice, which many believe to be the Holy Grail, given to the cathedral by Alfonso V of Aragon in 1436 and used by Pope Benedict XVI in 2006.'],
  s:[[-1.9,6,3,'Micalet bell tower, joined to the church in 1459'],[0,2.9,.4,'Octagonal crossing tower, 1300–1350'],[-1.9,1.4,1.2,'Holy Chalice chapel, old chapter house 1356–69'],[0,2.4,3.5,'Baroque Iron Gate, designed 1703']]},
@@ -149,7 +203,7 @@ const D=[
  t:['Valencia’s bullring opened on 22 June 1859, designed by Sebastián Monleón in a Neoclassical Doric style modelled on Roman amphitheatres such as the Colosseum or Nîmes.','Four arcaded galleries ring the arena: flat arches below, round arches on the three upper tiers. It seats 12,884 today, down from about 16,800 originally.'],
  s:[[0,3.3,3,'Four arcaded galleries'],[0,.35,0,'12,884 seats today'],[3,2.1,0,'Roman amphitheatre as model']]},
 {id:'nord',k:'station',n:'Estació del Nord',v:'Carrer de Xàtiva',y:1907,yl:'1907–1917',lat:39.46694,lon:-0.37722,style:'Valencian Modernism',arch:'Demetrio Ribes',url:W+'Valencia_Nord_railway_station',
- t:['The Norte railway company’s terminus, designed by Demetrio Ribes under the influence of the Vienna Secession and Otto Wagner, and opened on 8 August 1917.','Its facade is crowned with oranges and orange blossom from the Valencian countryside, and the hall glows with glazed ceramic, trencádis and mosaics. Behind it rises Enrique Grasset’s 24.5 m metal canopy.'],
+ t:['The Norte railway company’s terminus, designed by Demetrio Ribes under the influence of the Vienna Secession and Otto Wagner, and opened on 8 August 1917.','Its facade is crowned with oranges and orange blossom from the Valencian countryside, and the hall glows with glazed ceramic, trencadís and mosaics. Behind it rises Enrique Grasset’s 24.5 m metal canopy.'],
  s:[[0,2.9,2.3,'Facade crowned with oranges and blossom'],[0,2.7,-1.2,'Grasset’s metal canopy, 24.5 m high'],[-3.3,3,1.5,'Secession style, after Otto Wagner']]},
 {id:'colon',k:'colon',n:'Mercat de Colón',v:'Carrer de Jorge Juan',y:1914,yl:'1914–1916',lat:39.4697,lon:-0.3683,style:'Valencian Art Nouveau',arch:'Francisco Mora Berenguer',url:W+'Mercado_de_Col%C3%B3n',
  t:['A market built for the new Eixample district, designed by Francisco Mora Berenguer and finished in just two years.','A great brick arch frames each end of an iron nave, with ceramic-clad pinnacles at the corners. It is one of the purest pieces of Valencian Art Nouveau.'],
@@ -157,90 +211,211 @@ const D=[
 {id:'mercat',k:'market',n:'Mercat Central',v:'Plaça de la Ciutat de Bruges',y:1914,yl:'1914–1928',lat:39.4737,lon:-0.3791,style:'Valencian Modernism',arch:'Guàrdia i Vial & Soler i March',url:E+'Mercado_Central_de_Valencia',
  t:['Begun in 1914 and finished in January 1928, opposite the Llotja, by Francesc Guàrdia i Vial and Alexandre Soler i March. It is counted among the masterpieces of Valencian Modernism.','More than 200 stalls sit under iron, glass and ceramic, beneath a great central dome topped by a weathervane. A full restoration has been under way since 2004.'],
  s:[[.8,4.4,0,'Central dome and weathervane'],[-2.2,3.1,0,'Second, smaller dome'],[3.2,1.1,1.8,'More than 200 stalls']]}
+]},
+{id:'barcelona',n:'Barcelona',acc:'#3fb8ff',lat:41.39,lon:2.17,
+ feat:{sea:[[2.15,41.36],[2.175,41.37],[2.185,41.375],[2.192,41.379],[2.201,41.386],[2.21,41.395],[2.222,41.405],[2.25,41.42],[2.25,41.34],[2.15,41.34]],seaL:'Mediterranean'},
+ B:[
+{id:'catedral',k:'bcnCath',n:'Barcelona Cathedral',v:'Barri Gòtic · Pla de la Seu',y:1298,yl:'1298–1448 · facade 1913',lat:41.38389,lon:2.17639,style:'Catalan Gothic',arch:'Facade after master Carlí’s design',url:W+'Barcelona_Cathedral',
+ t:['A Romanesque cathedral stood here from 1058. Its Gothic replacement was begun on 1 May 1298 and built from east to west: the plain west front was finished in 1417 and the cloister in 1448, about 150 years in all.','The spiky neo-Gothic facade came much later, built from a 15th-century design by a master called Carlí and completed in 1913. Saint Eulalia lies in the crypt, and thirteen white geese live in the cloister, one for each year of her life.'],
+ s:[[0,6.3,3.1,'Neo-Gothic facade, completed 1913'],[2.6,1.2,-1.5,'Cloister with thirteen white geese'],[0,.5,0,'Crypt of Saint Eulalia']]},
+{id:'santamaria',k:'smm',n:'Santa Maria del Mar',v:'La Ribera · Plaça de Santa Maria',y:1329,yl:'1329–1383',lat:41.38361,lon:2.18194,style:'Catalan Gothic',arch:'Berenguer de Montagut, Ramon Despuig',url:W+'Santa_Maria_del_Mar,_Barcelona',
+ t:['Built for the seafaring Ribera quarter between 1329 and 1383, fast for a Gothic church: walls, chapels and facades were up by 1350. The port’s porters, the bastaixos, carried its stones on their backs, and they appear on the main doors.','Rioters set it on fire at the start of the Civil War in 1936 and it burned for eleven days. The decoration and Baroque altar were lost, leaving the bare, soaring interior admired today.'],
+ s:[[1.1,4.8,2.6,'Octagonal bell towers'],[0,2.6,2.9,'Great rose window'],[0,.9,2.9,'Porters shown on the doors']]},
+{id:'palau',k:'palau',n:'Palau de la Música Catalana',v:'Sant Pere · Carrer Palau de la Música',y:1905,yl:'1905–1908',lat:41.3875,lon:2.1756,style:'Catalan Modernisme',arch:'Lluís Domènech i Montaner',url:W+'Palau_de_la_M%C3%BAsica_Catalana',
+ t:['A concert hall built for the Orfeó Català, a choral society founded in 1891, and paid for largely by Barcelona’s industrialists. It opened on 9 February 1908.','Behind the mosaic, sculpture and glass is a rational frame of steel and brick. The hall is lit by Antoni Rigalt’s stained-glass skylight, a golden inverted dome ringed with blue like the sun in the sky. UNESCO listed it in 1997.'],
+ s:[[0,2.1,0,'Rigalt’s inverted skylight'],[1.9,4.2,1.4,'Mosaic-clad corner tower'],[-1.6,2.8,1.5,'Steel-and-brick frame']]},
+{id:'batllo',k:'batllo',n:'Casa Batlló',v:'Passeig de Gràcia 43',y:1904,yl:'1904–1906',lat:41.39158,lon:2.16492,style:'Modernisme',arch:'Antoni Gaudí',url:W+'Casa_Batll%C3%B3',
+ t:['Josep Batlló bought an ordinary house in 1903 and had Gaudí remake it in 1904–06. Locals call it the House of Bones for its bony balconies and pillars.','The roof arches like a dragon’s back covered in ceramic scales, and the turret with its cross is often read as Saint George’s lance. It is part of the UNESCO listing of Gaudí’s works.'],
+ s:[[.4,5,0,'Dragon-back roof of ceramic scales'],[-.9,5.5,.6,'Turret and cross'],[0,2,1,'Bone-like balconies']]},
+{id:'pedrera',k:'pedrera',n:'Casa Milà · La Pedrera',v:'Passeig de Gràcia 92',y:1906,yl:'1906–1912',lat:41.39528,lon:2.16167,style:'Modernisme',arch:'Antoni Gaudí',url:W+'Casa_Mil%C3%A0',
+ t:['Commissioned in 1906 by Pere Milà and Roser Segimon, it was the last private house Gaudí designed. Neighbours mocked its rough stone front as La Pedrera, “the stone quarry”, and the name stuck.','Its roof is a sculpture park of 28 chimneys, vents and stair exits that the poet Pere Gimferrer called “the garden of warriors”. It is now run by the Fundació Catalunya-La Pedrera.'],
+ s:[[0,4.4,-.8,'Rooftop “garden of warriors”'],[0,1.8,1.4,'Undulating stone facade'],[-2.4,2.6,-1.3,'Gaudí’s last private house']]},
+{id:'guell',k:'guell',n:'Park Güell',v:'Gràcia · Carmel hill',y:1900,yl:'1900–1914',lat:41.41361,lon:2.15278,style:'Modernisme',arch:'Antoni Gaudí',url:W+'Park_G%C3%BCell',
+ t:['Eusebi Güell planned a hillside garden city of luxury homes, inspired by the English garden city movement. Only two houses were ever built, and the estate opened as a public park in 1926.','The main terrace is framed by a long serpentine bench in broken tile designed by Josep Maria Jujol, and Gaudí’s mosaic salamander, “El Drac”, guards the stairs.'],
+ s:[[0,1.9,1.4,'Serpentine bench by Jujol'],[0,.7,0,'Columned hall under the terrace'],[0,.4,2.5,'Mosaic salamander, El Drac']]},
+{id:'santpau',k:'santpau',n:'Hospital de Sant Pau',v:'Carrer de Sant Antoni Maria Claret',y:1901,yl:'1901–1930',lat:41.4114,lon:2.1744,style:'Catalan Modernisme',arch:'Lluís Domènech i Montaner',url:W+'Hospital_de_la_Santa_Creu_i_Sant_Pau',
+ t:['A hospital planned like a garden city: 12 pavilions set in green space and linked by long underground galleries, built between 1901 and 1930.','It worked as a hospital until June 2009, when a new building opened next door. UNESCO listed it in 1997 together with the Palau de la Música, also by Domènech i Montaner.'],
+ s:[[0,4.3,1.8,'Administration pavilion and tower'],[-2,1.8,-2.3,'Pavilions linked by tunnels'],[2.4,1.6,-.5,'A working hospital until 2009']]},
+{id:'sagrada',k:'sagrada',n:'Sagrada Família',v:'Eixample · Carrer de Mallorca',y:1882,yl:'1882 – still building',lat:41.40369,lon:2.17433,style:'Modernisme & Gothic Revival',arch:'Antoni Gaudí (from 1883)',url:W+'Sagrada_Fam%C3%ADlia',
+ t:['Begun on 19 March 1882 to a Gothic Revival design by Francisco de Paula del Villar; Antoni Gaudí took over the next year and made it his life’s work. Pope Benedict XVI consecrated it as a basilica in 2010.','Of 18 planned spires, the central Tower of Jesus Christ reached its full 172.5 m in February 2026, making it the tallest church in the world. Its Nativity Facade and crypt are part of the UNESCO listing of Gaudí’s works.'],
+ s:[[0,7.5,0,'Tower of Jesus Christ, 172.5 m'],[.9,4.6,2.6,'Nativity Facade'],[0,1.6,-3.1,'Glory Facade, still to come']]}
+]},
+{id:'seville',n:'Seville',acc:'#ffb627',lat:37.39,lon:-5.99,
+ feat:{river:[[[-5.9995,37.399],[-5.999,37.39],[-5.9978,37.383],[-5.9962,37.377],[-5.9945,37.37],[-5.993,37.364]],'Guadalquivir',90]},
+ B:[
+{id:'alcazar',k:'alcazar',n:'Real Alcázar',v:'Patio de Banderas',y:913,yl:'913 onward · palace 1364',lat:37.38389,lon:-5.99139,style:'Mudéjar',arch:'Built for Pedro I and others',url:W+'Alc%C3%A1zar_of_Seville',
+ t:['Abd al-Rahman III raised a fortress here in 913–914, and Almohad caliphs later made it their residence. After 1248 Christian kings added a Gothic palace for Alfonso X.','In the 1360s Pedro I rebuilt much of it in lavish Mudéjar style, close in spirit to the Alhambra. The Courtyard of the Maidens gained a Renaissance upper floor in 1540–72. The royal family still uses the upper rooms, and Game of Thrones filmed here.'],
+ s:[[0,.3,0,'Courtyard of the Maidens'],[0,2.4,-1.9,'Mudéjar palace of Pedro I, 1364'],[3,1.9,2.6,'Walls of the 10th-century fortress']]},
+{id:'oro',k:'oro',n:'Torre del Oro',v:'Paseo de Cristóbal Colón',y:1220,yl:'1220–21 · top 1760',lat:37.38236,lon:-5.99636,style:'Almohad',arch:'Abu l-Ulà; top by Van der Borcht',url:W+'Torre_del_Oro',
+ t:['A twelve-sided watchtower built in 1220–21 under the Almohad governor Abu l-Ulà to guard the Guadalquivir. A chain stretched from it across the river and was used in the city’s defence in 1248.','Its name comes from the golden glow it cast on the water. Pedro I added the middle tier in the 14th century, and the round top was rebuilt in 1760 after the Lisbon earthquake. It is now a naval museum.'],
+ s:[[0,5.5,0,'Round top, rebuilt 1760'],[0,3.5,1,'Middle tier added by Pedro I'],[4,.3,0,'River chain, used in 1248']]},
+{id:'catedral',k:'sevCath',n:'Seville Cathedral & Giralda',v:'Avenida de la Constitución',y:1402,yl:'1402–1519',lat:37.38589,lon:-5.99306,style:'Gothic',arch:'Belfry by Hernán Ruiz the Younger',url:W+'Seville_Cathedral',
+ t:['Built on the site of the Almohad great mosque after Ferdinand III took the city in 1248. Work began in 1402 and ran until 1519, producing the largest Gothic cathedral in the world. Christopher Columbus is buried inside.','The Giralda began as the mosque’s minaret; Hernán Ruiz the Younger crowned it with a Renaissance belfry in the 16th century, taking it to about 104.5 m. UNESCO listed the cathedral in 1987 with the Alcázar and the Archive of the Indies.'],
+ s:[[2.6,6.6,1.6,'Giralda, about 104.5 m'],[-1,3,0,'Largest Gothic cathedral'],[0,1.2,2.1,'Tomb of Columbus']]},
+{id:'pilatos',k:'pilatos',n:'Casa de Pilatos',v:'Plaza de Pilatos',y:1483,yl:'1483 onward',lat:37.3897,lon:-5.9862,style:'Mudéjar & Renaissance',arch:'Enríquez de Rivera family',url:W+'Casa_de_Pilatos',
+ t:['A palace begun in 1483 by Pedro Enríquez and Catalina de Rivera and finished by their son Fadrique, mixing Italian Renaissance and Mudéjar styles around a grand courtyard.','Its walls carry about 150 designs of azulejo tiles made in the 1530s by the brothers Diego and Juan Pulido. The name links to Fadrique’s 1519 pilgrimage to Jerusalem and the Way of the Cross he began here in 1521.'],
+ s:[[0,1.4,0,'Courtyard fountain'],[0,1,-1.8,'Pulido azulejos, 1530s'],[0,2.3,2.3,'Marble gate, 1529']]},
+{id:'archivo',k:'archivo',n:'Archivo de Indias',v:'Avenida de la Constitución',y:1584,yl:'1584–1646',lat:37.3842,lon:-5.9932,style:'Renaissance (Herrerian)',arch:'Juan de Herrera',url:W+'General_Archive_of_the_Indies',
+ t:['Philip II commissioned Juan de Herrera to build a merchants’ exchange so traders would stop doing business inside the cathedral. Work ran from 1584 to 1646.','In 1785 Charles III turned it into the General Archive of the Indies. About 80 million pages on 9 km of shelves record Spain’s empire in the Americas and the Philippines, including Columbus’s journal.'],
+ s:[[0,.5,0,'Inner courtyard'],[2.3,2.9,2.3,'Balustrade with pinnacles'],[-1.85,1.3,0,'80 million pages inside']]},
+{id:'santelmo',k:'telmo',n:'Palacio de San Telmo',v:'Avenida de Roma',y:1682,yl:'1682 · portal 1754',lat:37.38,lon:-5.9928,style:'Baroque (Churrigueresque)',arch:'Leonardo de Figueroa and heirs',url:W+'Palace_of_San_Telmo',
+ t:['Begun in 1682 outside the walls as the University of Navigators, a school that trained orphan boys as sailors.','Three generations of Figueroas finished it; the Churrigueresque portal of 1754 shows Saint Telmo, patron of sailors, above twelve figures of the nautical arts. A seminary from 1901, it has housed the presidency of the Andalusian government since 1989.'],
+ s:[[0,3.7,1.4,'Churrigueresque portal, 1754'],[3,3.4,1,'Corner towers'],[-1.8,2.4,0,'Seat of the Andalusian presidency']]},
+{id:'maestranza',k:'maestranza',n:'Real Maestranza bullring',v:'Paseo de Cristóbal Colón',y:1760,yl:'1760–1881',lat:37.38587,lon:-5.99859,style:'Late Baroque',arch:'For the Real Maestranza de Caballería',url:E+'Plaza_de_toros_de_la_Real_Maestranza_de_Caballer%C3%ADa_de_Sevilla',
+ t:['A round bullring replaced an earlier one in 1760, but the full circle was only closed in 1881. The result is almost circular, just slightly oval.','It seats around 12,500 to 13,000. Matadors who cut three ears are carried out on shoulders through the Puerta del Príncipe, the most famous of its gates.'],
+ s:[[0,3.6,3.2,'Puerta del Príncipe'],[0,.35,0,'About 12,500 seats'],[3,2.1,0,'Circle closed only in 1881']]},
+{id:'plazaespana',k:'pespana',n:'Plaza de España',v:'Parque de María Luisa',y:1928,yl:'Completed 1928',lat:37.37694,lon:-5.98694,style:'Regionalism, Neo-Mudéjar',arch:'Aníbal González',url:W+'Plaza_de_Espa%C3%B1a_(Seville)',
+ t:['The showpiece of the 1929 Ibero-American Exposition, finished in 1928 by Aníbal González. A great half-circle of brick and tile wraps a canal crossed by bridges for the four old kingdoms of Spain.','Tiled alcoves along the wall represent Spain’s provinces. It has starred in Lawrence of Arabia and Star Wars Episodes I and II.'],
+ s:[[4.4,4.7,.3,'Twin towers'],[0,.4,-3.2,'Canal and four bridges'],[-2.6,.7,-2.6,'Tiled alcoves for the provinces']]}
+]},
+{id:'madrid',n:'Madrid',acc:'#ff4b6e',lat:40.42,lon:-3.7,
+ feat:{river:[[[-3.7255,40.432],[-3.7235,40.424],[-3.7215,40.416],[-3.7195,40.409],[-3.7165,40.402]],'Manzanares',70],park:[[[-3.6875,40.4175],[-3.682,40.4175]],'Retiro Park',500]},
+ B:[
+{id:'plazamayor',k:'pmayor',n:'Plaza Mayor',v:'Centro · Sol',y:1617,yl:'1617–1619',lat:40.4155,lon:-3.7074,style:'Herrerian',arch:'Juan Gómez de Mora; Juan de Villanueva',url:W+'Plaza_Mayor,_Madrid',
+ t:['Laid out under Philip III and built in 1617–19 by Juan Gómez de Mora: a 129 by 94 m square with 237 balconies looking in.','Fires in 1631, 1670 and 1790 reshaped it; after the last, Juan de Villanueva cut the buildings from five storeys to three. The painted Casa de la Panadería faces the bronze statue of Philip III by Giambologna and Pietro Tacca, moved here in 1848.'],
+ s:[[0,2.7,-2.2,'Painted Casa de la Panadería'],[0,1.6,0,'Philip III by Giambologna and Tacca'],[2.7,2.2,0,'237 balconies']]},
+{id:'palacio',k:'rpalace',n:'Royal Palace',v:'Calle de Bailén',y:1738,yl:'1738–1755',lat:40.41806,lon:-3.71417,style:'Baroque & Classicism',arch:'Filippo Juvarra; Giambattista Sacchetti',url:W+'Royal_Palace_of_Madrid',
+ t:['The old Royal Alcázar burned on Christmas Eve 1734. Filippo Juvarra planned a vast replacement, and his pupil Giambattista Sacchetti built it from 1738 to 1755.','With 3,418 rooms and more than 135,000 m² of floor, it is described as the largest royal palace in Europe. It is still the official residence of the Spanish royal family, used for state ceremonies.'],
+ s:[[0,.4,0,'Central courtyard'],[2.3,3.7,2.3,'3,418 rooms'],[-2,3.3,0,'On the site of the Alcázar, burned 1734']]},
+{id:'alcala',k:'alcala',n:'Puerta de Alcalá',v:'Plaza de la Independencia',y:1774,yl:'1774–1778',lat:40.42,lon:-3.6887,style:'Neoclassical',arch:'Francesco Sabatini',url:W+'Puerta_de_Alcal%C3%A1',
+ t:['Charles III commissioned this ceremonial gate on the road to Alcalá, and Francesco Sabatini finished it in 1778.','Built of granite and limestone, it measures 19.5 by 43 m, with carving by Francisco Gutiérrez and Roberto Michel. It is protected as a Bien de Interés Cultural.'],
+ s:[[0,4.1,.5,'Carving by Gutiérrez and Michel'],[0,1.6,.6,'Three round arches'],[2.4,1.6,.6,'Square side gates']]},
+{id:'prado',k:'prado',n:'Prado Museum',v:'Paseo del Prado',y:1785,yl:'1785 · museum 1819',lat:40.4138,lon:-3.6921,style:'Neoclassical',arch:'Juan de Villanueva',url:W+'Prado_Museum',
+ t:['Juan de Villanueva designed it in 1785 for Charles III as a Natural History Cabinet. Ferdinand VII turned it into a royal museum of painting and sculpture, which opened in November 1819.','It holds Velázquez’s Las Meninas and more works by Goya than by any other artist, including The Family of Charles IV and the two Majas.'],
+ s:[[0,2.8,1.1,'Columned central portico'],[-3.5,3,0,'Built as a Natural History Cabinet'],[2.4,1.4,1,'Las Meninas and Goya inside']]},
+{id:'almudena',k:'almudena',n:'Almudena Cathedral',v:'Calle de Bailén',y:1883,yl:'1883–1993',lat:40.41556,lon:-3.71444,style:'Neo-Gothic & Neoclassical',arch:'Francisco de Cubas',url:W+'Almudena_Cathedral',
+ t:['Facing the Royal Palace, its foundation stone was laid in 1883 to plans by Francisco de Cubas. Work stalled for decades, and Fernando Chueca Goitia adapted the design in 1950.','Pope John Paul II finally consecrated it in 1993, 110 years after it was begun. It pairs a neo-Gothic plan with a Neoclassical outside that answers the palace across the square.'],
+ s:[[0,5,-.6,'Dome over the crossing'],[1.3,4.3,2.6,'Twin towers facing the palace'],[0,1.4,2.9,'110 years from first stone to consecration']]},
+{id:'cibeles',k:'cibeles',n:'Palacio de Cibeles',v:'Plaza de Cibeles',y:1907,yl:'1907–1919',lat:40.4189,lon:-3.6921,style:'Neo-Plateresque',arch:'Antonio Palacios & Joaquín Otamendi',url:W+'Cybele_Palace',
+ t:['Won in a 1905 competition by Antonio Palacios and Joaquín Otamendi and opened on 14 March 1919 as Madrid’s main post, telegraph and telephone office.','City hall offices began moving in in 2007 and the council held its first session there in 2011. It also houses the CentroCentro cultural centre.'],
+ s:[[0,6.1,1.2,'Central tower'],[2.7,4.3,1.5,'Pinnacle-crowned turrets'],[-1.5,1.6,1.6,'Post office turned city hall']]},
+{id:'metropolis',k:'metro',n:'Metrópolis Building',v:'Calle de Alcalá 39',y:1907,yl:'1907–1911',lat:40.4188,lon:-3.697,style:'Beaux-Arts',arch:'Jules & Raymond Février',url:W+'Metropolis_Building',
+ t:['Designed by the French architects Jules and Raymond Février for the insurer La Unión y el Fénix and inaugurated on 21 January 1911, an unusually French building for Madrid.','Its rounded dome is clad in 30,000 leaves of 24-carat gold. Since 1977 a winged Victory has stood on top, replacing the original Phoenix.'],
+ s:[[0,5.4,1,'Winged Victory, since 1977'],[0,4.3,1.8,'Dome with 30,000 leaves of gold'],[-2,3.2,0,'Built for La Unión y el Fénix']]},
+{id:'debod',k:'debod',n:'Temple of Debod',v:'Parque del Oeste',y:1968,yl:'2nd c. BC · Madrid 1972',lat:40.42405,lon:-3.71778,style:'Ancient Egyptian',arch:'Nubian builders',url:W+'Temple_of_Debod',
+ t:['Built in the early 2nd century BC near Aswan, in Nubia. When the Aswan High Dam threatened to flood it, it was saved through an international UNESCO appeal.','Egypt gave it to Spain in 1968 in thanks for help saving the temples of Abu Simbel. Rebuilt stone by stone in Parque del Oeste, it opened to the public in 1972.'],
+ s:[[0,1.8,-1.2,'Sanctuary from the 2nd century BC'],[0,2,2,'Twin stone gateways'],[2.2,.2,0,'Reflecting pool']]}
+]}
 ];
 
-/* ---------- info + caption ---------- */
+/* ---------- state ---------- */
 const $=s=>document.querySelector(s);
-let cur=0;
+let ci=0,cur=0;const city=()=>CITIES[ci],D=()=>city().B;
+
 function renderInfo(){
-  const b=D[cur];
+  const b=D()[cur];
   $('#capName').textContent=b.n;$('#capYear').textContent=b.yl+' · '+b.style;
-  $('#count').textContent=(cur+1)+' / '+D.length;
-  $('#info').innerHTML=`<h2>${b.n}</h2><p class="loc">${b.v}</p>
+  $('#count').textContent=(cur+1)+' / '+D().length;
+  $('#info').innerHTML=`<h2>${b.n}</h2><p class="loc">${b.v}, ${city().n}</p>
   <dl class="facts"><div><dt>Built</dt><dd>${b.yl}</dd></div><div><dt>Style</dt><dd>${b.style}</dd></div><div><dt>Architect</dt><dd>${b.arch}</dd></div></dl>
   ${b.t.map(p=>`<p>${p}</p>`).join('')}
   <ol>${b.s.map((s,i)=>`<li><i>${i+1}</i><span>${s[3]}</span></li>`).join('')}</ol>
   <a href="${b.url}" target="_blank" rel="noopener">Read the full history on Wikipedia</a>`;
 }
 
+/* ---------- Spain switcher ---------- */
+const SPAIN=[[-9.3,43.0],[-8.9,43.75],[-7.7,43.75],[-5.8,43.6],[-4.5,43.42],[-3,43.4],[-1.8,43.38],[-1.4,43.05],[-0.6,42.8],[0.7,42.85],[1.7,42.5],[3.2,42.45],[3.2,41.9],[2.2,41.4],[1,41.05],[0.8,40.7],[0,40.05],[-0.3,39.5],[0.2,38.75],[-0.5,38.3],[-0.8,37.6],[-1.6,37.3],[-2.1,36.75],[-3,36.75],[-4.4,36.7],[-5,36.45],[-5.6,36.02],[-6.3,36.5],[-6.4,36.8],[-7.4,37.2],[-7.5,37.6],[-7,38.2],[-7.3,39],[-7,39.7],[-6.9,41],[-6.2,41.6],[-6.6,41.95],[-8.1,41.85],[-8.9,41.9]];
+const SP=(lo,la)=>[(lo+9.6)*.766*19.5,(44.1-la)*19.5];
+let prevCi=null;
+function renderSpain(){
+  const pth=a=>a.map((p,i)=>(i?'L':'M')+SP(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join('')+'Z';
+  const [mx,my]=SP(2.95,39.6);
+  let s=`<path class="land" d="${pth(SPAIN)}"/><ellipse class="land" cx="${mx}" cy="${my}" rx="8" ry="5"/>`;
+  if(prevCi!==null&&prevCi!==ci){const a=SP(CITIES[prevCi].lon,CITIES[prevCi].lat),b=SP(city().lon,city().lat),cx=(a[0]+b[0])/2,cy=Math.min(a[1],b[1])-28;
+    s+=`<path class="fly" d="M${a[0]},${a[1]} Q${cx},${cy} ${b[0]},${b[1]}" stroke="${city().acc}"/>`}
+  CITIES.forEach((c,i)=>{const [x,y]=SP(c.lon,c.lat),on=i===ci,right=c.id==='valencia'||c.id==='barcelona';
+    s+=`<g class="cd${on?' on':''}" data-c="${i}" tabindex="0" role="button" aria-label="${c.n}" aria-pressed="${on}">${on?`<circle class="pulse" cx="${x}" cy="${y}" r="7" style="stroke:${c.acc}"/>`:''}<circle cx="${x}" cy="${y}" r="${on?7:5}" style="stroke:${c.acc};${on?'fill:'+c.acc:''}"/><text x="${right?x-10:x+10}" y="${y+4}" text-anchor="${right?'end':'start'}">${c.n}</text></g>`});
+  $('#spain').innerHTML=s;
+  $('#cities').innerHTML=CITIES.map((c,i)=>`<button class="${i===ci?'on':''}" data-c="${i}" style="--c:${c.acc}" aria-pressed="${i===ci}"><i></i><b>${c.n}</b><span>${c.B.length} buildings</span></button>`).join('');
+}
+const pickCity=e=>{const g=e.target.closest('[data-c]');if(g)setCity(+g.dataset.c,0)};
+$('#spain').addEventListener('click',pickCity);$('#cities').addEventListener('click',pickCity);
+$('#spain').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickCity(e)}});
+
 /* ---------- timeline ---------- */
-const T0=1250,T1=1950;
+let T0,T1,TS;
+function tlRange(){const ys=D().map(b=>b.y),lo=Math.min(...ys),hi=Math.max(...ys);T0=Math.floor((lo-40)/100)*100;T1=Math.ceil((hi+40)/100)*100;TS=T1-T0>800?200:100}
 function renderTL(){
-  const rows=[];let h='<div class="ax"></div>';
-  for(let y=1300;y<=1900;y+=100)h+=`<span class="tk" style="left:${(y-T0)/(T1-T0)*100}%">${y}</span>`;
-  D.forEach((b,i)=>{const x=(b.y-T0)/(T1-T0)*100;
-    h+=`<button class="${i===cur?'on':''}" style="left:${x}%;top:44px" data-i="${i}" aria-label="${b.n}, ${b.yl}"></button>`;});
-  const b=D[cur],x=Math.min(88,Math.max(12,(b.y-T0)/(T1-T0)*100));
-  h+=`<span class="lab" style="left:${x}%">${b.yl.split(' ·')[0]}</span>`;
+  const X=y=>(y-T0)/(T1-T0)*100;let h='<div class="ax"></div>';
+  for(let y=Math.ceil(T0/TS)*TS;y<=T1;y+=TS)if(X(y)>3&&X(y)<97)h+=`<span class="tk" style="left:${X(y)}%">${y}</span>`;
+  D().forEach((b,i)=>{h+=`<button class="${i===cur?'on':''}" style="left:${X(b.y)}%;top:44px" data-i="${i}" aria-label="${b.n}, ${b.yl}"></button>`});
+  const b=D()[cur];h+=`<span class="lab" style="left:${Math.min(85,Math.max(15,X(b.y)))}%">${b.yl.split(' ·')[0]}</span>`;
   $('#tl').innerHTML=h;
 }
 $('#tl').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!=null)select(+i)});
 
-/* ---------- map ---------- */
-const BB={w:-0.3878,e:-0.3612,s:39.4648,n:39.4826},KX=Math.cos(39.473*Math.PI/180);
-const turia=[[-0.392,39.4806],[-0.384,39.4812],[-0.379,39.4814],[-0.3755,39.481],[-0.3715,39.48],[-0.3685,39.4785],[-0.366,39.476],[-0.364,39.473],[-0.362,39.47],[-0.3595,39.4665]];
-const walls=[[-0.384,39.4757],[-0.3826,39.4792],[-0.3793,39.4803],[-0.376,39.48],[-0.3718,39.4794],[-0.3688,39.4772],[-0.3676,39.4742],[-0.3686,39.4715],[-0.3722,39.4688],[-0.3772,39.4678],[-0.3818,39.4694],[-0.3846,39.4724]];
-const msvg=$('#msvg'),mapEl=$('#map');let MP=[];
-function drawMap(){
-  const Wd=mapEl.clientWidth,H=mapEl.clientHeight,pad=22;
-  const sx=(BB.e-BB.w)*KX,sy=BB.n-BB.s,sc=Math.min((Wd-2*pad)/sx,(H-2*pad)/sy);
+/* ---------- street map (Leaflet) with drawn fallback ---------- */
+const mapEl=$('#map'),msvg=$('#msvg');let LM=null,LG=null,live=false;
+function initLeaflet(){
+  if(!window.L)return;
+  try{
+    LM=L.map('lf',{zoomControl:true,scrollWheelZoom:false,attributionControl:true});
+    LM.attributionControl.setPrefix(false);
+    const tl=L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'});
+    tl.on('tileload',()=>{if(!live){live=true;mapEl.classList.add('live');LM.invalidateSize()}});
+    tl.addTo(LM);LG=L.layerGroup().addTo(LM);
+  }catch(e){LM=null}
+}
+function lmMarkers(fit){
+  if(!LM)return;LG.clearLayers();
+  D().forEach((b,i)=>{const m=L.marker([b.lat,b.lon],{icon:L.divIcon({className:'lmw',html:`<span class="lm${i===cur?' on':''}">${i+1}</span>`,iconSize:[24,24],iconAnchor:[12,12]}),title:b.n,keyboard:true,zIndexOffset:i===cur?1000:0});
+    m.on('click',()=>select(i));LG.addLayer(m)});
+  if(fit)LM.fitBounds(D().map(b=>[b.lat,b.lon]),{padding:[34,34],maxZoom:16,animate:false});
+  else{const b=D()[cur];if(!LM.getBounds().pad(-.1).contains([b.lat,b.lon]))LM.panTo([b.lat,b.lon])}
+}
+function drawPlan(){
+  const Wd=mapEl.clientWidth,H=mapEl.clientHeight,pad=26,c=city(),B=D();
+  const lats=B.map(b=>b.lat),lons=B.map(b=>b.lon);
+  let w=Math.min(...lons),e=Math.max(...lons),s=Math.min(...lats),n=Math.max(...lats);
+  const mx=(e-w)*.08+.001,my=(n-s)*.08+.001;w-=mx;e+=mx;s-=my;n+=my;
+  const KX=Math.cos(c.lat*Math.PI/180),sx=(e-w)*KX,sy=n-s,sc=Math.min((Wd-2*pad)/sx,(H-2*pad)/sy);
   const ox=(Wd-sx*sc)/2,oy=(H-sy*sc)/2,ppm=sc/111000;
-  const P=(lo,la)=>[ox+(lo-BB.w)*KX*sc,oy+(BB.n-la)*sc];
+  const P=(lo,la)=>[ox+(lo-w)*KX*sc,oy+(n-la)*sc];
   const path=a=>a.map((p,i)=>(i?'L':'M')+P(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join('');
-  const r=Wd<420?9:11;
-  let pts=D.map(b=>{const p=P(b.lon,b.lat);return{x0:p[0],y0:p[1],x:p[0],y:p[1]}});
-  for(let it=0;it<60;it++)for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
-    const a=pts[i],c=pts[j],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||.01,m=2*r+3;
-    if(d<m){const k=(m-d)/2/d;a.x-=dx*k;a.y-=dy*k;c.x+=dx*k;c.y+=dy*k}}
-  MP=pts;
-  const bar=200*ppm;
-  let s=`<path d="${path(walls)}Z" fill="#123a3a" stroke="#2b5f5c" stroke-dasharray="5 4"/>
-  <path d="${path(turia)}" fill="none" stroke="var(--park)" stroke-width="${Math.max(10,160*ppm)}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const tl=P(-0.3712,39.4818);s+=`<text class="tip" x="${tl[0]}" y="${tl[1]}" style="fill:#8fd4a6">Jardí del Túria</text>`;
-  const cv=P(-0.3872,39.4664);s+=`<text class="tip" x="${cv[0]}" y="${cv[1]}" style="fill:var(--mute);font-size:11px">Old city wall, razed 1865</text>`;
-  pts.forEach((p,i)=>{if(Math.hypot(p.x-p.x0,p.y-p.y0)>2)s+=`<line x1="${p.x0}" y1="${p.y0}" x2="${p.x}" y2="${p.y}" stroke="var(--or)" stroke-width="1" opacity=".6"/><circle cx="${p.x0}" cy="${p.y0}" r="2" fill="var(--or)"/>`});
-  pts.forEach((p,i)=>{s+=`<g class="mk${i===cur?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${D[i].n}">${i===cur?`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="${r}"/>`:''}<circle class="b" cx="${p.x}" cy="${p.y}" r="${r}"/><text x="${p.x}" y="${p.y}">${i+1}</text><title>${D[i].n}</title></g>`});
-  s+=`<g transform="translate(14,${H-16})"><line x1="0" y1="0" x2="${bar}" y2="0" stroke="var(--ink)" stroke-width="2"/><line x1="0" y1="-4" x2="0" y2="4" stroke="var(--ink)"/><line x1="${bar}" y1="-4" x2="${bar}" y2="4" stroke="var(--ink)"/><text class="tip" x="${bar+6}" y="4" style="font-size:11px">200 m</text></g>
+  const r=Wd<420?9:11;let out='';const f=c.feat||{};
+  if(f.sea){out+=`<path d="${path(f.sea)}Z" fill="#0a3a4a"/>`;const p=P(f.sea[6][0]+.004,f.sea[6][1]-.006);out+=`<text class="tip" x="${p[0]}" y="${p[1]}" style="fill:#7fc8e6">${f.seaL}</text>`}
+  if(f.poly){out+=`<path d="${path(f.poly[0])}Z" fill="#123a3a" stroke="#2b5f5c" stroke-dasharray="5 4"/>`}
+  [['park','var(--park)','#8fd4a6'],['river','#1d5d78','#8cc6e0']].forEach(([k,col,tc])=>{if(f[k]){const [pts,lab,m]=f[k];out+=`<path d="${path(pts)}" fill="none" stroke="${col}" stroke-width="${Math.max(8,m*ppm)}" stroke-linecap="round" stroke-linejoin="round"/>`;const p=P(...pts[Math.floor(pts.length/2)]);out+=`<text class="tip" x="${p[0]+12}" y="${p[1]}" style="fill:${tc}">${lab}</text>`}});
+  if(f.poly){const p=P(f.poly[0][9][0],f.poly[0][9][1]);out+=`<text class="tip" x="${p[0]-60}" y="${p[1]+22}" style="fill:var(--mute);font-size:11px">${f.poly[1]}</text>`}
+  const pts=B.map(b=>{const p=P(b.lon,b.lat);return{x0:p[0],y0:p[1],x:p[0],y:p[1]}});
+  for(let it=0;it<60;it++)for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],q=pts[j],dx=q.x-a.x,dy=q.y-a.y,d=Math.hypot(dx,dy)||.01,m=2*r+3;if(d<m){const k=(m-d)/2/d;a.x-=dx*k;a.y-=dy*k;q.x+=dx*k;q.y+=dy*k}}
+  pts.forEach(p=>{if(Math.hypot(p.x-p.x0,p.y-p.y0)>2)out+=`<line x1="${p.x0}" y1="${p.y0}" x2="${p.x}" y2="${p.y}" stroke="var(--or)" opacity=".6"/><circle cx="${p.x0}" cy="${p.y0}" r="2" fill="var(--or)"/>`});
+  pts.forEach((p,i)=>{out+=`<g class="mk${i===cur?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${B[i].n}">${i===cur?`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="${r}"/>`:''}<circle class="b" cx="${p.x}" cy="${p.y}" r="${r}"/><text x="${p.x}" y="${p.y}">${i+1}</text><title>${B[i].n}</title></g>`});
+  const span=(Wd*.25)/ppm,m=[100,200,500,1000,2000].find(v=>v>=span*.6)||2000,bar=m*ppm;
+  out+=`<g transform="translate(14,${H-16})"><line x2="${bar}" stroke="var(--ink)" stroke-width="2"/><line y1="-4" y2="4" stroke="var(--ink)"/><line x1="${bar}" x2="${bar}" y1="-4" y2="4" stroke="var(--ink)"/><text class="tip" x="${bar+6}" y="4" style="font-size:11px">${m>=1000?m/1000+' km':m+' m'}</text></g>
   <g transform="translate(${Wd-22},24)"><path d="M0,-12 L6,6 L0,2 L-6,6Z" fill="var(--gold)"/><text class="tip" y="20" text-anchor="middle" style="font-size:11px">N</text></g>`;
-  msvg.innerHTML=s;
+  msvg.innerHTML=out;
 }
 msvg.addEventListener('click',e=>{const g=e.target.closest('.mk');if(g)select(+g.dataset.i)});
 msvg.addEventListener('keydown',e=>{const g=e.target.closest('.mk');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.i)}});
-const roMap=new ResizeObserver(drawMap);roMap.observe(mapEl);
+const roMap=new ResizeObserver(()=>{drawPlan();LM&&LM.invalidateSize()});roMap.observe(mapEl);
 
 /* ---------- 3D ---------- */
 const stage=$('#stage'),labels=$('#labels');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let scene,cam,ren,ctl,group,spots=[],rise=1;
-const COL={or:0xff6a2b,gold:0xf5c04a,blue:0x7fb2ff,cream:0xf3ead9};
-const faceM=new (window.THREE?THREE.MeshBasicMaterial:Object)({color:0xffd9b0,transparent:true,opacity:.07,depthWrite:false,side:2});
+let scene,cam,ren,ctl,group,ring,spots=[],rise=1,warp=0;
+const COL={or:0xff6a2b,gold:0xf5c04a,blue:0x7fb2ff};
+let faceM;
 function add(g,geo,x,y,z,c,o){
   o=o||{};const m=new THREE.Mesh(geo,faceM);
-  const l=new THREE.LineSegments(new THREE.EdgesGeometry(geo,o.th||1),new THREE.LineBasicMaterial({color:COL[c||'or'],transparent:true,opacity:o.op||.95}));
+  const l=new THREE.LineSegments(new THREE.EdgesGeometry(geo,o.th||1),new THREE.LineBasicMaterial({color:COL[c||'or'],transparent:true,opacity:.95}));
   const h=new THREE.Group();h.add(m,l);h.position.set(x,y,z);
-  if(o.sx||o.sz)h.scale.set(o.sx||1,o.sy||1,o.sz||1);if(o.ry)h.rotation.y=o.ry;g.add(h);return h;
+  if(o.sx||o.sz||o.sy)h.scale.set(o.sx||1,o.sy||1,o.sz||1);if(o.ry)h.rotation.y=o.ry;g.add(h);return h;
 }
 const Bx=(g,w,h,d,x,y,z,c,o)=>add(g,new THREE.BoxGeometry(w,h,d),x,y+h/2,z,c,o);
 const Cy=(g,rt,rb,h,s,x,y,z,c,o)=>add(g,new THREE.CylinderGeometry(rt,rb,h,s,1,true),x,y+h/2,z,c,Object.assign({th:20},o));
+const Cn=(g,r,h,s,x,y,z,c,o)=>add(g,new THREE.ConeGeometry(r,h,s),x,y+h/2,z,c,Object.assign({th:20},o));
 const Dm=(g,r,x,y,z,c,o)=>add(g,new THREE.SphereGeometry(r,16,6,0,Math.PI*2,0,Math.PI/2),x,y,z,c,Object.assign({th:1},o));
 function arch(g,r,x,y,z,c,ry){const t=add(g,new THREE.TorusGeometry(r,.05,4,18,Math.PI),x,y,z,c||'gold',{th:40});t.rotation.y=ry||0;return t}
 function lines(g,pts,c){const geo=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p)));g.add(new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:COL[c||'gold'],transparent:true,opacity:.9})))}
+function poly(g,pts,c){const P=[];for(let i=1;i<pts.length;i++)P.push(pts[i-1],pts[i]);lines(g,P,c)}
 function crenel(g,x0,x1,y,z,n){for(let i=0;i<n;i++)Bx(g,.16,.22,.16,x0+(x1-x0)*i/(n-1),y,z,'gold')}
+function crenelZ(g,z0,z1,y,x,n){for(let i=0;i<n;i++)Bx(g,.16,.22,.16,x,y,z0+(z1-z0)*i/(n-1),'gold')}
 function ringCren(g,r,y,x,z,n){for(let i=0;i<n;i++){const a=i/n*Math.PI*2;Bx(g,.16,.22,.16,x+r*Math.cos(a),y,z+r*Math.sin(a),'gold')}}
-function helix(g,x,z,h,r){const P=[];let prev=null;for(let k=0;k<=60;k++){const t=k/60,a=t*Math.PI*6,p=[x+r*Math.cos(a),t*h,z+r*Math.sin(a)];if(prev)P.push(prev,p);prev=p}
-  for(let s=0;s<3;s++){const o=s*2.094;let q=null;for(let k=0;k<=60;k++){const t=k/60,a=t*Math.PI*6+o,p=[x+r*Math.cos(a),t*h,z+r*Math.sin(a)];if(q)P.push(q,p);q=p}}lines(g,P,'gold')}
+function helix(g,x,z,h,r){const P=[];for(let s=0;s<3;s++){const o=s*2.094;let q=null;for(let k=0;k<=60;k++){const t=k/60,a=t*Math.PI*6+o,p=[x+r*Math.cos(a),t*h,z+r*Math.sin(a)];if(q)P.push(q,p);q=p}}lines(g,P,'gold')}
 function hcyl(g,r,len,x,y,z,axis,c,sy){const geo=new THREE.CylinderGeometry(r,r,len,18,1,true,axis==='x'?0:Math.PI/2,Math.PI);
   if(axis==='x')geo.rotateZ(Math.PI/2);else geo.rotateX(Math.PI/2);return add(g,geo,x,y,z,c||'blue',{th:20,sy:sy||1,sx:1.0001})}
+function prism(g,w,h,len,x,y,z,c,ry){const geo=new THREE.CylinderGeometry(1,1,len,3,1);geo.rotateX(-Math.PI/2);return add(g,geo,x,y,z,c,{sx:w/1.732,sy:h/1.5,ry})}
 const BUILD={
  cathedral(g){Bx(g,2.2,1.6,6.4,0,0,0);Bx(g,4.6,1.4,1.6,0,0,.4);Cy(g,.8,.8,1.2,8,0,1.6,.4,'gold');add(g,new THREE.ConeGeometry(.85,.5,8),0,3.05,.4,'gold');
   Cy(g,1.1,1.1,1.6,14,0,0,-3.2);Dm(g,1.1,0,1.6,-3.2);Cy(g,.6,.6,4.8,8,-1.9,0,3,'or');Cy(g,.45,.45,.7,8,-1.9,4.8,3,'gold');add(g,new THREE.ConeGeometry(.5,.5,8),-1.9,5.75,3,'gold');
@@ -256,66 +431,137 @@ const BUILD={
  colon(g){Bx(g,4,1.2,6,0,0,0);hcyl(g,2,6,0,1.2,0,'z','blue',.9);Bx(g,4.6,3.3,.4,0,0,3.1,'or');arch(g,1.5,0,1.5,3.32);arch(g,1.1,0,1.5,3.32);
   [-2.3,2.3].forEach(x=>{Cy(g,.3,.3,3.8,8,x,0,3.1,'gold');add(g,new THREE.ConeGeometry(.32,.5,8),x,4.05,3.1,'gold')})},
  palace(g){Bx(g,4.4,2.6,3,0,0,0);Bx(g,1.4,2.8,.3,0,0,1.65,'gold');[-.6,.6].forEach(x=>Cy(g,.14,.26,1.3,6,x,.4,1.85,'or'));
-  add(g,new THREE.TorusGeometry(.32,.05,4,18),0,2.2,1.82,'or',{th:40});const P=[];let q=null;for(let k=0;k<=40;k++){const x=-2.2+4.4*k/40,p=[x,2.6+.18*Math.abs(Math.sin(k/40*Math.PI*3)),1.5];if(q)P.push(q,p);q=p}lines(g,P,'gold');
-  for(let i=0;i<4;i++)[-1.6,1.6].forEach(x=>Bx(g,.5,.7,.05,x,.3+i*.0,1.52,'blue'))},
+  add(g,new THREE.TorusGeometry(.32,.05,4,18),0,2.2,1.82,'or',{th:40});const P=[];for(let k=0;k<=40;k++)P.push([-2.2+4.4*k/40,2.6+.18*Math.abs(Math.sin(k/40*Math.PI*3)),1.5]);poly(g,P,'gold');
+  [-1.6,1.6].forEach(x=>Bx(g,.5,.7,.05,x,.3,1.52,'blue'))},
  generalitat(g){Bx(g,5,2.2,3,0,0,0);[-2.5,2.5].forEach(x=>{Bx(g,1.3,3.7,1.3,x,0,0,'or');add(g,new THREE.ConeGeometry(.95,.4,4),x,3.9,0,'gold',{ry:Math.PI/4})});
   Bx(g,1.6,.08,1.6,-2.5,2.7,0,'gold');Bx(g,2,1.2,.05,0,0,1.52,'blue');arch(g,.5,0,1.2,1.55)},
  basilica(g){Bx(g,4.8,1.4,3.6,0,0,0,'blue');Cy(g,1.4,1.4,2.2,24,0,0,0,'or',{sx:1.35});Dm(g,1.4,0,2.2,0,'or',{sx:1.35});Cy(g,.25,.25,.6,8,0,3.6,0,'gold');add(g,new THREE.ConeGeometry(.28,.3,8),0,4.35,0,'gold')},
- church(g){Bx(g,2,2,5,0,0,0);const rf=new THREE.CylinderGeometry(1.2,1.2,5,3,1);rf.rotateX(-Math.PI/2);add(g,rf,0,2.55,0,'gold',{sy:.75,sx:.98});
+ church(g){Bx(g,2,2,5,0,0,0);prism(g,2.1,.9,5,0,2.3,0,'gold');
   Bx(g,.9,3.5,.9,1.3,0,-1.8,'or');add(g,new THREE.ConeGeometry(.6,.6,4),1.3,3.8,-1.8,'gold',{ry:Math.PI/4});add(g,new THREE.TorusGeometry(.45,.05,4,24),0,1.6,2.53,'or',{th:40});Cy(g,1,1,2,10,0,0,-2.5,'blue')},
  station(g){Bx(g,7.4,1.6,1.4,0,0,1.5);Bx(g,2.2,2.6,1.5,0,0,1.5,'or');[-3.3,3.3].forEach(x=>{Bx(g,.9,2.4,1.5,x,0,1.5,'or');Dm(g,.4,x,2.4,1.5,'gold')});
   hcyl(g,3,4,0,0,-1.2,'z','blue',.85);for(let i=0;i<11;i++)add(g,new THREE.SphereGeometry(.11,8,6),-1+.2*i,2.72,2.27,'gold');[-2,2].forEach(x=>arch(g,.45,x,.6,2.22))},
  bullring(g){Cy(g,3,3,3,32,0,0,0,'or');Cy(g,2.2,2.2,.7,32,0,0,0,'blue');const P=[];
   for(let l=0;l<4;l++){const y0=.1+l*.72,hh=.55;for(let i=0;i<32;i++){const a0=i/32*Math.PI*2+.03,a1=(i+1)/32*Math.PI*2-.03,R=3.01;let q=null;
    for(let k=0;k<=8;k++){const t=k/8,a=a0+(a1-a0)*t,y=y0+(l?hh*.55+hh*.45*Math.sin(t*Math.PI):hh),p=[R*Math.cos(a),y,R*Math.sin(a)];if(q)P.push(q,p);q=p}
-   const pa=[R*Math.cos(a0),y0,R*Math.sin(a0)],pb=[R*Math.cos(a0),y0+hh*.55,R*Math.sin(a0)];P.push(pa,pb)}}lines(g,P,'gold')},
+   P.push([R*Math.cos(a0),y0,R*Math.sin(a0)],[R*Math.cos(a0),y0+hh*.55,R*Math.sin(a0)])}}lines(g,P,'gold')},
  cityhall(g){Bx(g,6,2.2,2.2,0,0,0);Bx(g,1.4,3.6,1.6,0,0,.4,'or');Dm(g,.6,0,3.6,.4,'gold');add(g,new THREE.TorusGeometry(.32,.05,4,24),0,3,1.22,'gold',{th:40});
   [-2.4,2.4].forEach(x=>{Bx(g,1,2.7,1.2,x,0,.5,'blue');Dm(g,.4,x,2.7,.5,'gold')})},
- patriarca(g){[[0,1.6],[0,-1.6]].forEach(([x,z])=>Bx(g,3.3,1.2,.2,-1+x,0,z,'blue'));[-2.6,.6].forEach(x=>Bx(g,.2,1.2,3.3,x,0,0,'blue'));
+ patriarca(g){[1.6,-1.6].forEach(z=>Bx(g,3.3,1.2,.2,-1,0,z,'blue'));[-2.6,.6].forEach(x=>Bx(g,.2,1.2,3.3,x,0,0,'blue'));
   for(let i=0;i<5;i++)[-1.25,1.25].forEach(z=>{Cy(g,.07,.07,1.1,6,-2.25+i*.62,0,z,'gold');Cy(g,.07,.07,1.1,6,(z<0?-2.25:.25),0,-1.25+i*.62,'gold')});
-  Bx(g,1.6,2.4,4,1.6,0,0,'or');Cy(g,.7,.7,.6,12,1.6,2.4,-.6,'gold');Dm(g,.7,1.6,3,-.6,'gold');Bx(g,.9,3.7,.9,2.8,0,1.8,'or')}
+  Bx(g,1.6,2.4,4,1.6,0,0,'or');Cy(g,.7,.7,.6,12,1.6,2.4,-.6,'gold');Dm(g,.7,1.6,3,-.6,'gold');Bx(g,.9,3.7,.9,2.8,0,1.8,'or')},
+ /* Barcelona */
+ bcnCath(g){Bx(g,2.4,2.2,6,0,0,0);prism(g,2.5,.8,6,0,2.6,0,'blue');Bx(g,2.8,3,.3,0,0,3.1,'or');Cn(g,.5,3.2,8,0,3,3.1,'gold');[-1.2,1.2].forEach(x=>Cn(g,.3,2,8,x,2.6,3.1,'gold'));
+  arch(g,.55,0,1.1,3.27);[-1.6,1.6].forEach(x=>{Cy(g,.45,.45,3.6,8,x,0,-.8,'or');Cn(g,.47,.5,8,x,3.6,-.8,'gold')});Bx(g,2.2,.9,2.2,2.6,0,-1.5,'blue');
+  for(let i=0;i<4;i++)[-2.2,-1.3].forEach(z=>{})},
+ smm(g){Bx(g,2.6,3.4,5.5,0,0,0);[-1.1,1.1].forEach(x=>{Cy(g,.45,.45,4.6,8,x,0,2.6,'or');ringCren(g,.42,4.6,x,2.6,8)});add(g,new THREE.TorusGeometry(.6,.05,4,32),0,2.6,2.77,'gold',{th:40});
+  add(g,new THREE.TorusGeometry(.3,.04,4,24),0,2.6,2.77,'gold',{th:40});arch(g,.45,0,.9,2.77);Cy(g,1.3,1.3,3.4,10,0,0,-2.75,'blue')},
+ palau(g){Bx(g,4,2.6,3,0,0,0);Cy(g,.6,.6,3.4,12,1.9,0,1.4,'or');Dm(g,.6,1.9,3.4,1.4,'gold');for(let i=0;i<5;i++)Cy(g,.1,.1,1.4,8,-1.5+i*.7,1,1.6,'gold');
+  add(g,new THREE.SphereGeometry(1,16,6,0,Math.PI*2,Math.PI/2,Math.PI/2),0,2.6,0,'gold',{th:1})},
+ batllo(g){Bx(g,2.6,4.4,1.6,0,0,0,'blue');const P=[];for(let f=0;f<6;f++){let q=null;for(let k=0;k<=24;k++){const x=-1.3+2.6*k/24,p=[x,.6+f*.62+.08*Math.sin(k*.9+f),.82];if(q)P.push(q,p);q=p}}lines(g,P,'or');
+  for(let f=1;f<5;f++)[-.7,0,.7].forEach(x=>add(g,new THREE.TorusGeometry(.18,.03,4,12,Math.PI),x,.6+f*.62,.85,'gold',{th:40}));
+  for(let k=0;k<12;k++){const x=-1.2+2.4*k/11,y=4.4+.55*Math.sin(k/11*Math.PI);add(g,new THREE.SphereGeometry(.17,8,6),x,y,.2,'or')}
+  Cy(g,.14,.14,.9,8,-.9,4.4,.6,'gold');lines(g,[[-.9,5.3,.6],[-.9,5.7,.6],[-1.05,5.55,.6],[-.75,5.55,.6]],'gold')},
+ pedrera(g){Bx(g,5.8,3.6,2.4,0,0,-1.4,'blue');const P=[];for(let f=0;f<=6;f++){const y=f*.6;let q=null;for(let k=0;k<=48;k++){const t=k/48,x=-3+6*t,z=.9*Math.sin(t*Math.PI)+.22*Math.sin(t*Math.PI*9+f*1.3),p=[x,y,z];if(q)P.push(q,p);q=p}}
+  for(let k=0;k<=12;k++){const t=k/12,x=-3+6*t,z=.9*Math.sin(t*Math.PI);P.push([x,0,z],[x,3.6,z])}lines(g,P,'or');
+  [[-2,-1],[-1,-.4],[0,-1.6],[1,-.5],[2,-1.2],[-.4,-2.1],[1.4,-2.1]].forEach(([x,z])=>{Cy(g,.06,.2,.55,6,x,3.6,z,'gold');Cn(g,.16,.3,6,x,4.15,z,'gold')})},
+ guell(g){for(let i=0;i<5;i++)for(let j=0;j<3;j++)Cy(g,.13,.13,1.4,8,-1.6+i*.8,0,-.8+j*.8,'gold');Bx(g,4.2,.12,2.6,0,1.4,0,'blue');
+  const P=[];let q=null;for(let k=0;k<=120;k++){const t=k/120*Math.PI*2,x=2.4*Math.cos(t),z=1.6*Math.sin(t),w=1+.08*Math.sin(t*14),p=[x*w,1.62,z*w];if(q)P.push(q,p);q=p}lines(g,P,'or');
+  [-3.2,3.2].forEach(x=>{Bx(g,1,1.3,1,x,0,2.4,'blue');Dm(g,.62,x,1.3,2.4,'or');Cy(g,.05,.12,.5,6,x,1.9,2.4,'gold')});
+  for(let k=0;k<6;k++)add(g,new THREE.SphereGeometry(.12-.012*k,8,6),-.4+k*.16,.25+.03*Math.sin(k),2.5,'or')},
+ santpau(g){Bx(g,3.4,2,1.4,0,0,1.8,'or');Bx(g,.8,3.4,.8,0,0,1.8,'or');Cn(g,.6,.8,4,0,3.4,1.8,'gold',{ry:Math.PI/4});
+  [[-2.4,-.5],[2.4,-.5],[-2,-2.3],[2,-2.3],[0,-1.4],[0,-3.2]].forEach(([x,z])=>{Bx(g,1,1.2,1.6,x,0,z,'blue',{ry:.6});Dm(g,.38,x,1.2,z,'gold')});
+  lines(g,[[0,.02,1.1],[0,.02,-3.2],[-2.4,.02,-.5],[2.4,.02,-.5],[-2,.02,-2.3],[2,.02,-2.3]],'gold')},
+ sagrada(g){Bx(g,4,2.2,5.6,0,0,-.2,'blue');Cy(g,.12,.9,7.2,12,0,0,0,'or');lines(g,[[0,7.2,0],[0,7.7,0],[-.2,7.5,0],[.2,7.5,0]],'gold');
+  Cy(g,.1,.7,6,12,0,0,-1.6,'or');[[-1.15,-.9],[1.15,-.9],[-1.15,.9],[1.15,.9]].forEach(([x,z])=>Cy(g,.08,.55,5.4,10,x,0,z,'gold'));
+  [[-1.5,4.2],[-.5,4.8],[.5,4.8],[1.5,4.2]].forEach(([x,h])=>Cy(g,.06,.38,h,10,x,0,2.6,'or'));[[-1.6,3.6],[1.6,3.6]].forEach(([z,h])=>{})},
+ /* Seville */
+ alcazar(g){[2.6,-2.6].forEach(z=>{Bx(g,6,1.6,.25,0,0,z,'or');crenel(g,-2.9,2.9,1.6,z,14)});[-3,3].forEach(x=>{Bx(g,.25,1.6,5.2,x,0,0,'or');crenelZ(g,-2.5,2.5,1.6,x,12)});
+  Bx(g,.8,.06,3,0,0,0,'blue');[-1.4,1.4].forEach(x=>{for(let i=0;i<5;i++)arch(g,.28,x,.9,-1.2+i*.6,'gold',Math.PI/2)});Bx(g,3.4,.08,3.6,0,1.6,0,'blue');Bx(g,3.6,2.2,1,0,0,-1.9,'gold')},
+ oro(g){Cy(g,1.4,1.4,2.8,12,0,0,0,'or');ringCren(g,1.35,2.8,0,0,12);Cy(g,1,1,1.2,12,0,2.8,0,'gold');Cy(g,.6,.6,1,24,0,4,0,'gold');Dm(g,.6,0,5,0,'gold');
+  const P=[];let q=null;for(let k=0;k<=20;k++){const t=k/20,p=[1.4+5*t,.6-.5*Math.sin(t*Math.PI),0];if(q)P.push(q,p);q=p}lines(g,P,'gold')},
+ sevCath(g){Bx(g,5,2.6,4,-.4,0,0);for(let i=0;i<6;i++)[-2.05,2.05].forEach(z=>Cn(g,.12,.8,4,-2.6+i*.9,2.6,z,'gold'));Dm(g,.6,-.5,2.6,0,'gold');
+  Bx(g,1.1,4.8,1.1,2.6,0,1.6,'or');Bx(g,.8,1,.8,2.6,4.8,1.6,'gold');Cy(g,.25,.35,.7,8,2.6,5.8,1.6,'gold');lines(g,[[2.6,6.5,1.6],[2.6,7,1.6]],'gold')},
+ pilatos(g){Bx(g,4.6,2.2,.6,0,0,-2.1,'or');[-2.3,2.3].forEach(x=>Bx(g,.6,2.2,4.2,x,0,0,'or'));
+  for(let i=0;i<4;i++)[-1.4,1.4].forEach(z=>arch(g,.32,-1.05+i*.7,1.1,z,'gold'));Cy(g,.5,.5,.3,16,0,0,0,'blue');Cy(g,.05,.05,.8,6,0,.3,0,'gold');Dm(g,.25,0,1.1,0,'gold');
+  const P=[];for(let i=0;i<=8;i++)P.push([-2,.2+i*.12,-1.79],[2,.2+i*.12,-1.79]);lines(g,P,'blue');Bx(g,1.4,2,.3,0,0,2.2,'gold');arch(g,.45,0,.9,2.37)},
+ archivo(g){[1.85,-1.85].forEach(z=>Bx(g,4.6,2.4,.9,0,0,z,'or'));[-1.85,1.85].forEach(x=>Bx(g,.9,2.4,2.8,x,0,0,'or'));
+  for(let i=0;i<9;i++)[2.3,-2.3].forEach(z=>Cn(g,.08,.5,4,-2.2+i*.55,2.4,z,'gold'));[[-2.3,0],[2.3,0]].forEach(([x])=>{for(let i=1;i<4;i++)Cn(g,.08,.5,4,x,2.4,-1.6+i*.8,'gold')})},
+ telmo(g){Bx(g,6.4,2.2,2.4,0,0,0);[-3,3].forEach(x=>{Bx(g,.9,3,.9,x,0,1,'or');Cn(g,.7,.5,4,x,3,1,'gold',{ry:Math.PI/4})});Bx(g,1.6,3.4,.3,0,0,1.3,'gold');
+  for(let i=0;i<12;i++)Cy(g,.05,.08,.4,6,-.75+i*.136,2.4,1.5,'gold');arch(g,.45,0,1,1.47);[-.6,.6].forEach(x=>Cy(g,.08,.08,1.6,8,x,0,1.5,'or'))},
+ maestranza(g){BUILD.bullring(g);Bx(g,1.4,3.4,.6,0,0,3.1,'gold');arch(g,.5,0,1.2,3.42)},
+ pespana(g){const R=4.2,N=14;for(let i=0;i<N;i++){const a=(i+.5)/N*Math.PI;Bx(g,R*Math.PI/N*.98,1.8,.6,R*Math.cos(a),0,-R*Math.sin(a),'or',{ry:a+Math.PI/2})}
+  [-4.4,4.4].forEach(x=>{Bx(g,.8,4.4,.8,x,0,.3,'or');Cn(g,.45,.7,8,x,4.4,.3,'gold')});const cn=new THREE.TorusGeometry(3.2,.06,4,48,Math.PI);cn.rotateX(-Math.PI/2);add(g,cn,0,.05,0,'blue',{th:40});
+  [.5,1.2,1.95,2.65].forEach(a=>arch(g,.3,3.2*Math.cos(a),0,-3.2*Math.sin(a),'gold',a));for(let i=0;i<10;i++){const a=(i+.5)/10*Math.PI;Bx(g,.35,.5,.12,3.75*Math.cos(a),0,-3.75*Math.sin(a),'gold',{ry:a+Math.PI/2})}},
+ /* Madrid */
+ pmayor(g){[2.2,-2.2].forEach(z=>Bx(g,6,2,.6,0,0,z,'or'));[-2.7,2.7].forEach(x=>Bx(g,.6,2,3.8,x,0,0,'or'));[-1.4,1.4].forEach(x=>Cn(g,.35,1.4,4,x,2,-2.2,'gold',{ry:Math.PI/4}));
+  const P=[];for(let i=0;i<=10;i++)P.push([-2.4+i*.48,.7,1.89],[-2.4+i*.48,1.8,1.89]);lines(g,P,'blue');Bx(g,.5,.9,.35,0,0,0,'blue');Bx(g,.8,.35,.25,0,.95,0,'gold');Cy(g,.08,.1,.45,6,0,1.3,0,'gold')},
+ rpalace(g){[2,-2].forEach(z=>Bx(g,5,3,1,0,0,z,'or'));[-2,2].forEach(x=>Bx(g,1,3,3,x,0,0,'or'));[[-2.3,-2.3],[2.3,-2.3],[-2.3,2.3],[2.3,2.3]].forEach(([x,z])=>Bx(g,1.3,3.3,1.3,x,0,z,'gold'));
+  for(let i=0;i<8;i++)Cy(g,.07,.07,2,6,-1.4+i*.4,.8,2.55,'gold');crenel(g,-1.6,1.6,3,2.5,9)},
+ alcala(g){Bx(g,6,3.4,1,0,0,0,'or');[-1.2,0,1.2].forEach(x=>{arch(g,.45,x,1.6,.52);arch(g,.45,x,1.6,-.52)});[-2.4,2.4].forEach(x=>Bx(g,.7,1.4,1.05,x,0,0,'blue'));
+  prism(g,2.6,.9,1,0,3.7,0,'gold');for(let i=0;i<4;i++)Cy(g,.1,.1,2.4,8,-1.8+i*1.2,0,.55,'gold');add(g,new THREE.SphereGeometry(.25,8,6),0,4.1,.45,'gold')},
+ prado(g){Bx(g,7,2.2,1.8,0,0,0,'or');for(let i=0;i<6;i++)Cy(g,.12,.12,2.2,8,-1+i*.4,0,1.1,'gold');Bx(g,2.6,.4,.6,0,2.2,1,'gold');Cy(g,.9,.9,2.2,16,-3.5,0,0,'blue');Dm(g,.9,-3.5,2.2,0,'blue')},
+ almudena(g){Bx(g,2.2,2.6,5.5,0,0,0);Bx(g,5,2.4,1.8,0,0,-.6);Cy(g,1,1,1.2,16,0,2.6,-.6,'gold');Dm(g,1,0,3.8,-.6,'gold');Cy(g,.15,.15,.5,8,0,4.8,-.6,'gold');
+  [-1.3,1.3].forEach(x=>{Bx(g,.8,3.6,.8,x,0,2.6,'or');Dm(g,.38,x,3.6,2.6,'gold')});arch(g,.5,0,1,2.77)},
+ cibeles(g){Bx(g,5.4,3,3,0,0,0,'or');Bx(g,1.2,5,1.2,0,0,1.2,'gold');Cn(g,.6,1,4,0,5,1.2,'gold',{ry:Math.PI/4});
+  [[-2.7,-1.5],[2.7,-1.5],[-2.7,1.5],[2.7,1.5]].forEach(([x,z])=>{Bx(g,.6,3.8,.6,x,0,z,'blue');Cn(g,.35,.6,4,x,3.8,z,'gold',{ry:Math.PI/4})});[-1.6,-.8,.8,1.6].forEach(x=>arch(g,.3,x,.8,1.52))},
+ metro(g){Bx(g,3.2,3,1.4,-1.9,0,-.4,'blue',{ry:.5});Bx(g,3.2,3,1.4,1.9,0,-.4,'blue',{ry:-.5});Cy(g,1,1,3.4,20,0,0,1,'or');Cy(g,.8,.8,.5,20,0,3.4,1,'gold');Dm(g,.8,0,3.9,1,'gold');
+  Cy(g,.05,.12,.6,6,0,4.7,1,'gold');lines(g,[[0,5.1,1],[-.35,5.45,1],[0,5.1,1],[.35,5.45,1]],'gold')},
+ debod(g){Bx(g,1.6,1.6,2.4,0,0,-1.2,'or');Bx(g,1.8,.15,2.6,0,1.6,-1.2,'gold');[1.2,2.6].forEach(z=>{[-.55,.55].forEach(x=>Bx(g,.25,1.6,.3,x,0,z,'gold'));Bx(g,1.4,.25,.3,0,1.6,z,'gold')});
+  const P=[[-2.6,.02,-3],[2.6,.02,-3],[2.6,.02,3.4],[-2.6,.02,3.4],[-2.6,.02,-3]];poly(g,P,'blue')}
 };
 function makeLabels(b){labels.innerHTML=b.s.map((s,i)=>`<div class="hs"><i>${i+1}</i><span>${s[3]}</span></div>`).join('');spots=[...labels.children].map((el,i)=>({el,v:new THREE.Vector3(...b.s[i].slice(0,3))}))}
 function show(i){
   if(!scene)return;if(group)scene.remove(group);
-  group=new THREE.Group();BUILD[D[i].k](group);
+  COL.or=parseInt(city().acc.slice(1),16);ring.material.color.setHex(COL.or);
+  group=new THREE.Group();BUILD[D()[i].k](group);
   const pts=[];for(let k=0;k<160;k++){const a=Math.random()*6.283,r=4+Math.random()*2.5;pts.push(r*Math.cos(a),Math.random()*5,r*Math.sin(a))}
   const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
   group.add(new THREE.Points(pg,new THREE.PointsMaterial({color:COL.gold,size:.05,transparent:true,opacity:.7})));
-  scene.add(group);makeLabels(D[i]);rise=reduce?1:0;
+  scene.add(group);makeLabels(D()[i]);rise=reduce?1:0;
 }
 function init3d(){
   if(!window.THREE){$('#load').textContent='3D library could not load; the map and history still work.';return}
   $('#load').remove();
+  faceM=new THREE.MeshBasicMaterial({color:0xffd9b0,transparent:true,opacity:.07,depthWrite:false,side:2});
   scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(38,1,.1,200);cam.position.set(12,8.5,14.5);
   ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));stage.prepend(ren.domElement);
-  const grid=new THREE.PolarGridHelper(6.5,16,6,64,0x2c6b66,0x1d4f4c);scene.add(grid);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(6.4,6.55,96),new THREE.MeshBasicMaterial({color:COL.or,side:2,transparent:true,opacity:.6}));ring.rotation.x=-Math.PI/2;scene.add(ring);
-  if(THREE.OrbitControls){ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.target.set(0,1.7,0);ctl.enableDamping=true;ctl.autoRotate=!reduce;ctl.autoRotateSpeed=.7;ctl.minDistance=7;ctl.maxDistance=26;ctl.maxPolarAngle=Math.PI*.49;ctl.update()}
-  else cam.lookAt(0,1.7,0);
-  const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.9?52:38;cam.updateProjectionMatrix();stage.classList.toggle('narrow',w<560)};
+  scene.add(new THREE.PolarGridHelper(6.5,16,6,64,0x2c6b66,0x1d4f4c));
+  ring=new THREE.Mesh(new THREE.RingGeometry(6.4,6.55,96),new THREE.MeshBasicMaterial({color:COL.or,side:2,transparent:true,opacity:.6}));ring.rotation.x=-Math.PI/2;scene.add(ring);
+  if(THREE.OrbitControls){ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.target.set(0,1.9,0);ctl.enableDamping=true;ctl.autoRotate=!reduce;ctl.autoRotateSpeed=.7;ctl.minDistance=7;ctl.maxDistance=30;ctl.maxPolarAngle=Math.PI*.49;ctl.update()}
+  else cam.lookAt(0,1.9,0);
+  const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.9?54:38;cam.updateProjectionMatrix();stage.classList.toggle('narrow',w<560)};
   const roStage=new ResizeObserver(fit);roStage.observe(stage);fit();
   show(cur);
-  const tmp=new THREE.Vector3();
+  const tmp=new THREE.Vector3(),off=new THREE.Vector3(),BASE=21.4;
   (function loop(){requestAnimationFrame(loop);
     if(rise<1){rise=Math.min(1,rise+.025);const e=1-Math.pow(1-rise,3);group.scale.set(1,Math.max(.001,e),1)}
+    if(warp>0&&ctl){warp--;off.copy(cam.position).sub(ctl.target);off.setLength(off.length()+(BASE-off.length())*.07);cam.position.copy(ctl.target).add(off)}
     ctl&&ctl.update();ren.render(scene,cam);
     const w=stage.clientWidth,h=stage.clientHeight;
-    const L=spots.map(s=>{tmp.copy(s.v);tmp.y*=group.scale.y;tmp.project(cam);return{s,x:(tmp.x+1)/2*w,y:(1-tmp.y)/2*h}}).sort((a,b)=>a.y-b.y);
-    L.forEach((a,i)=>{for(let j=0;j<i;j++){const b=L[j];if(Math.abs(a.x-b.x)<220&&a.y-b.y<(b.s.el.offsetHeight||24)+6)a.y=b.y+(b.s.el.offsetHeight||24)+6}});
-    L.forEach(({s,x,y})=>{
-      s.el.style.transform=`translate(${Math.round(x-12)}px,${Math.round(y-12)}px)`;s.el.style.opacity=rise<.9?0:1;
+    const Lb=spots.map(s=>{tmp.copy(s.v);tmp.y*=group.scale.y;tmp.project(cam);return{s,x:(tmp.x+1)/2*w,y:(1-tmp.y)/2*h}}).sort((a,b)=>a.y-b.y);
+    Lb.forEach((a,i)=>{for(let j=0;j<i;j++){const b=Lb[j],hh=(b.s.el.offsetHeight||24)+6;if(Math.abs(a.x-b.x)<220&&a.y-b.y<hh)a.y=b.y+hh}});
+    Lb.forEach(({s,x,y})=>{s.el.style.transform=`translate(${Math.round(x-12)}px,${Math.round(y-12)}px)`;s.el.style.opacity=rise<.9?0:1;
       const sp=s.el.querySelector('span');if(sp)sp.style.maxWidth=Math.max(90,Math.min(240,w-x-40))+'px'})
   })();
 }
 
 /* ---------- selection ---------- */
-function select(i){cur=(i+D.length)%D.length;renderInfo();renderTL();drawMap();show(cur);try{history.replaceState(null,'','#'+D[cur].id)}catch(e){}}
+function setHash(){try{history.replaceState(null,'','#'+city().id+'/'+D()[cur].id)}catch(e){}}
+function select(i){cur=(i+D().length)%D().length;renderInfo();renderTL();drawPlan();lmMarkers(false);show(cur);setHash()}
+function setCity(c,i){
+  if(c!==ci){prevCi=ci;ci=c}
+  cur=i||0;const C=city();document.documentElement.style.setProperty('--or',C.acc);
+  $('#ctName').textContent=C.n;$('#ctSub').textContent=C.B.length+' historic buildings';
+  tlRange();renderSpain();renderInfo();renderTL();drawPlan();lmMarkers(true);
+  if(scene){show(cur);if(prevCi!==null&&!reduce&&ctl){off0(1.9);warp=70}}
+  setHash();
+}
+function off0(k){const v=cam.position.clone().sub(ctl.target).multiplyScalar(k);cam.position.copy(ctl.target).add(v)}
 $('#prev').onclick=()=>select(cur-1);$('#next').onclick=()=>select(cur+1);
-addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')select(cur+1);if(e.key==='ArrowLeft')select(cur-1)});
-const fromHash=()=>{const k=D.findIndex(b=>'#'+b.id===location.hash);return k<0?0:k};
-addEventListener('hashchange',()=>{const k=fromHash();if(k!==cur)select(k)});
-cur=fromHash();renderInfo();renderTL();drawMap();init3d();
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,.leaflet-container'))return;if(e.key==='ArrowRight')select(cur+1);if(e.key==='ArrowLeft')select(cur-1)});
+function fromHash(){const [c,b]=decodeURIComponent(location.hash.slice(1)).split('/');let k=CITIES.findIndex(x=>x.id===c);if(k<0){k=0;const v=CITIES[0].B.findIndex(x=>x.id===c);return[0,v<0?0:v]}const j=CITIES[k].B.findIndex(x=>x.id===b);return[k,j<0?0:j]}
+addEventListener('hashchange',()=>{const [k,j]=fromHash();if(k!==ci||j!==cur)setCity(k,j)});
+initLeaflet();const [k0,j0]=fromHash();ci=k0;setCity(k0,j0);init3d();
 }
 </script>
 
