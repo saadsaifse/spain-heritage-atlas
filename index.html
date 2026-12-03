@@ -64,8 +64,6 @@ button:focus-visible,.mk:focus-visible{outline:2px solid var(--or);outline-offse
 .cities button i{display:block;width:22px;height:4px;border-radius:2px;background:var(--c);margin-bottom:4px}
 .map{position:relative;height:clamp(300px,44vh,460px);border-radius:12px;background:#0d2c2d;border:1px solid var(--line);overflow:hidden}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
-.lf{position:absolute;inset:0;visibility:hidden;background:#0d2c2d}
-.map.live .lf{visibility:visible}
 .map.live svg{display:none}
 .mk{cursor:pointer}
 .mk circle.b{fill:var(--panel);stroke:var(--or);stroke-width:1.5}
@@ -76,28 +74,14 @@ button:focus-visible,.mk:focus-visible{outline:2px solid var(--or);outline-offse
 .pulse{fill:none;stroke:var(--or);stroke-width:2;animation:pl 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pl{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(2.4)}}
 .tip{fill:var(--ink);font:600 12px Manrope,sans-serif;paint-order:stroke;stroke:#0d2c2d;stroke-width:4px}
-/* minimal Leaflet layout, inlined */
-.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-tile-container,.leaflet-map-pane svg,.leaflet-zoom-box{position:absolute;left:0;top:0}
-.leaflet-container{overflow:hidden;font:12px Manrope,sans-serif;-webkit-tap-highlight-color:transparent;outline:0}
-.leaflet-container img.leaflet-tile,.lf img{max-width:none!important;max-height:none!important}
-.leaflet-tile{user-select:none;visibility:hidden}
-.leaflet-tile-loaded{visibility:inherit}
-.leaflet-zoom-animated{transform-origin:0 0}
-.leaflet-zoom-anim .leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}
-.leaflet-pane{z-index:400}.leaflet-tile-pane{z-index:200}.leaflet-marker-pane{z-index:600}
-.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}
-.leaflet-top{top:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}.leaflet-right{right:0}
-.leaflet-control{position:relative;z-index:800;pointer-events:auto;float:left;clear:both}
-.leaflet-right .leaflet-control{float:right}
-.leaflet-grab{cursor:grab}.leaflet-dragging .leaflet-grab{cursor:grabbing}
-.leaflet-control-zoom{margin:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.leaflet-control-zoom a{display:block;width:32px;height:32px;line-height:30px;text-align:center;text-decoration:none;font-size:18px;background:var(--panel);color:var(--ink)}
-.leaflet-control-zoom a+a{border-top:1px solid var(--line)}
-.leaflet-control-attribution{background:rgba(11,37,38,.8);color:var(--mute);padding:1px 6px;font-size:11px}
-.leaflet-control-attribution a{color:var(--blue)}
-.lmw{background:none;border:0}
-.lm{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--panel);border:2px solid var(--or);color:var(--ink);font:700 11px Manrope,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
-.lm.on{background:var(--or);color:#140a04;transform:scale(1.25);box-shadow:0 0 0 6px color-mix(in srgb,var(--or) 30%,transparent)}
+.m3{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:grab;touch-action:pan-y}
+#mlab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.mt{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px}
+.mt i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:2px solid var(--or);color:var(--ink);font:700 11px Manrope,sans-serif;pointer-events:auto;cursor:pointer}
+.mt.on i{background:var(--or);color:#140a04}
+.mt span{background:rgba(7,26,27,.86);border:1px solid var(--line);padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap}
+.mleg{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mute);pointer-events:none}
+.mleg b{color:var(--ink)}
 .tl{position:relative;height:74px;margin:0 8px}
 .tl .ax{position:absolute;left:0;right:0;top:44px;height:1px;background:var(--line)}
 .tl .tk{position:absolute;top:50px;font-size:12px;color:var(--mute);transform:translateX(-50%)}
@@ -152,16 +136,15 @@ button:focus-visible,.mk:focus-visible{outline:2px solid var(--or);outline-offse
       <svg id="spain" viewBox="0 0 200 164" role="group" aria-label="Choose a city"></svg>
     </div>
     <div class="cities" id="cities"></div>
-    <div class="map" id="map" aria-label="Street map"><svg id="msvg"></svg><div class="lf" id="lf"></div></div>
+    <div class="map" id="map" aria-label="3D city plan: bar height shows building age"><svg id="msvg"></svg><div id="mlab"></div><div class="mleg"><span id="mlegL"></span><span>Drag to turn</span></div></div>
     <div class="tl" id="tl"></div>
     <article class="info" id="info"></article>
-    <p class="src">History summarised from Wikipedia (English and Spanish editions). Models are artistic interpretations, not to scale. Street map © OpenStreetMap contributors, © CARTO; where tiles can’t load, a simplified plan is drawn instead. <a href="https://github.com/saadsaifse/spain-heritage-atlas" target="_blank" rel="noopener">Source on GitHub</a></p>
+    <p class="src">History summarised from Wikipedia (English and Spanish editions). Models are artistic interpretations, not to scale. The city plan places each building at its real position; bar height shows years since construction began, and river, wall and coast lines are approximate. <a href="https://github.com/saadsaifse/spain-heritage-atlas" target="_blank" rel="noopener">Source on GitHub</a></p>
   </aside>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const W='https://en.wikipedia.org/wiki/',E='https://es.wikipedia.org/wiki/';
@@ -344,25 +327,57 @@ function renderTL(){
 }
 $('#tl').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!=null)select(+i)});
 
-/* ---------- street map (Leaflet) with drawn fallback ---------- */
-const mapEl=$('#map'),msvg=$('#msvg');let LM=null,LG=null,live=false;
-function initLeaflet(){
-  if(!window.L)return;
-  try{
-    LM=L.map('lf',{zoomControl:true,scrollWheelZoom:false,attributionControl:true});
-    LM.attributionControl.setPrefix(false);
-    const tl=L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'});
-    tl.on('tileload',()=>{if(!live){live=true;mapEl.classList.add('live');LM.invalidateSize()}});
-    tl.addTo(LM);LG=L.layerGroup().addTo(LM);
-  }catch(e){LM=null}
+/* ---------- 3D city plan, with drawn 2D fallback ---------- */
+const mapEl=$('#map'),msvg=$('#msvg'),mlab=$('#mlab');let M=null;
+const NOW=new Date().getFullYear();
+function initMap3d(){
+  if(!window.THREE)return;
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio));r.domElement.className='m3';mapEl.prepend(r.domElement);
+  const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(40,1,.1,200);cm.position.set(0,8.5,10);
+  let ct=null;if(THREE.OrbitControls){ct=new THREE.OrbitControls(cm,r.domElement);ct.target.set(0,.9,0);ct.enableDamping=true;ct.enableZoom=false;ct.enablePan=false;ct.minPolarAngle=.3;ct.maxPolarAngle=1.25;ct.autoRotate=!reduce;ct.autoRotateSpeed=.4;ct.update()}else cm.lookAt(0,.9,0);
+  sc.add(new THREE.PolarGridHelper(6,24,5,64,0x2c6b66,0x1a4644));
+  M={r,sc,cm,ct,g:null,bars:[],tags:[],ray:new THREE.Raycaster(),v:new THREE.Vector2()};
+  mapEl.classList.add('live');
+  const fit=()=>{const w=mapEl.clientWidth,h=mapEl.clientHeight;r.setSize(w,h,false);cm.aspect=w/h;cm.updateProjectionMatrix();const d=w/h<1.1?18:15.5,o=cm.position.clone().sub(ct?ct.target:new THREE.Vector3(0,.9,0));o.setLength(d);cm.position.copy(ct?ct.target:new THREE.Vector3(0,.9,0)).add(o)};
+  new ResizeObserver(fit).observe(mapEl);fit();
+  let down=null;
+  r.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+  r.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const bb=r.domElement.getBoundingClientRect();
+    M.v.set((e.clientX-bb.left)/bb.width*2-1,-(e.clientY-bb.top)/bb.height*2+1);M.ray.setFromCamera(M.v,cm);const hit=M.ray.intersectObjects(M.bars,false)[0];if(hit)select(hit.object.userData.i)});
+  mlab.addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t)select(+t.dataset.i)});
+  const tmp=new THREE.Vector3();
+  (function loop(){requestAnimationFrame(loop);if(!M.g)return;ct&&ct.update();r.render(sc,cm);const w=mapEl.clientWidth,h=mapEl.clientHeight;
+    M.tags.forEach(t=>{tmp.copy(t.p);tmp.project(cm);t.el.style.transform=`translate(${Math.round((tmp.x+1)/2*w-11)}px,${Math.round((1-tmp.y)/2*h-11)}px)`})})();
 }
-function lmMarkers(fit){
-  if(!LM)return;LG.clearLayers();
-  D().forEach((b,i)=>{const m=L.marker([b.lat,b.lon],{icon:L.divIcon({className:'lmw',html:`<span class="lm${i===cur?' on':''}">${i+1}</span>`,iconSize:[24,24],iconAnchor:[12,12]}),title:b.n,keyboard:true,zIndexOffset:i===cur?1000:0});
-    m.on('click',()=>select(i));LG.addLayer(m)});
-  if(fit)LM.fitBounds(D().map(b=>[b.lat,b.lon]),{padding:[34,34],maxZoom:16,animate:false});
-  else{const b=D()[cur];if(!LM.getBounds().pad(-.1).contains([b.lat,b.lon]))LM.panTo([b.lat,b.lon])}
+function buildMap3d(){
+  if(!M)return;if(M.g)M.sc.remove(M.g);
+  const g=new THREE.Group(),c=city(),B=D(),f=c.feat||{};
+  const la=B.map(b=>b.lat),lo=B.map(b=>b.lon),lat0=(Math.min(...la)+Math.max(...la))/2,lon0=(Math.min(...lo)+Math.max(...lo))/2,KX=Math.cos(lat0*Math.PI/180);
+  const ext=Math.max((Math.max(...lo)-Math.min(...lo))*KX,Math.max(...la)-Math.min(...la))/2||.005,s=4.4/ext,mpu=ext*111000/4.4;
+  const clamp=(x,z)=>{const d=Math.hypot(x,z);return d>6?[x*6/d,z*6/d]:[x,z]};
+  const P=(o,a)=>clamp((o-lon0)*KX*s,-(a-lat0)*s);
+  const lineM=col=>new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.9});
+  if(f.sea){const sh=new THREE.Shape(f.sea.map(([o,a])=>{const[x,z]=P(o,a);return new THREE.Vector2(x,-z)}));const geo=new THREE.ShapeGeometry(sh);geo.rotateX(-Math.PI/2);
+    const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x1d6a8a,transparent:true,opacity:.35,depthWrite:false,side:2}));m.position.y=.01;g.add(m)}
+  const ribbon=(pts,wm,col,op)=>{for(let i=1;i<pts.length;i++){const[a1,b1]=P(...pts[i-1]),[a2,b2]=P(...pts[i]),len=Math.hypot(a2-a1,b2-b1);if(len<.01)continue;
+    const m=new THREE.Mesh(new THREE.BoxGeometry(len+.05,.03,Math.max(.12,wm/mpu)),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false}));m.position.set((a1+a2)/2,.02,(b1+b2)/2);m.rotation.y=-Math.atan2(b2-b1,a2-a1);g.add(m)}};
+  if(f.park)ribbon(f.park[0],f.park[2],0x2f9a6e,.45);
+  if(f.river)ribbon(f.river[0],f.river[2],0x2f8fc0,.55);
+  if(f.poly){const pts=f.poly[0].concat([f.poly[0][0]]).map(([o,a])=>{const[x,z]=P(o,a);return new THREE.Vector3(x,.03,z)});const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0x6fb3a8,dashSize:.18,gapSize:.12}));ln.computeLineDistances();g.add(ln)}
+  const ages=B.map(b=>NOW-b.y),maxA=Math.max(...ages),acc=parseInt(c.acc.slice(1),16);
+  M.bars=[];M.tags=[];let html='';
+  B.forEach((b,i)=>{const[x,z]=P(b.lon,b.lat),h=.35+(NOW-b.y)/maxA*3.6,on=i===cur;
+    const geo=new THREE.CylinderGeometry(.2,.2,h,12);const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:on?acc:0xf5c04a,transparent:true,opacity:on?.55:.16,depthWrite:false}));
+    m.position.set(x,h/2,z);m.userData.i=i;g.add(m);M.bars.push(m);
+    const e=new THREE.LineSegments(new THREE.EdgesGeometry(geo,20),lineM(on?acc:0xf5c04a));e.position.copy(m.position);g.add(e);
+    const cap=new THREE.Mesh(new THREE.CircleGeometry(.2,16),new THREE.MeshBasicMaterial({color:on?acc:0xf5c04a,transparent:true,opacity:on?.95:.6,side:2}));cap.rotation.x=-Math.PI/2;cap.position.set(x,h+.001,z);g.add(cap);
+    if(on){const rg=new THREE.Mesh(new THREE.RingGeometry(.32,.42,32),new THREE.MeshBasicMaterial({color:acc,side:2}));rg.rotation.x=-Math.PI/2;rg.position.set(x,.02,z);g.add(rg)}
+    html+=`<div class="mt${on?' on':''}"><i data-i="${i}" title="${b.n}">${i+1}</i>${on?`<span>${b.n} · ${(NOW-b.y).toLocaleString()} yrs</span>`:''}</div>`;M.tags.push({p:new THREE.Vector3(x,h+.32,z)})});
+  mlab.innerHTML=html;[...mlab.children].forEach((el,i)=>M.tags[i].el=el);
+  const k=ages.indexOf(maxA);$('#mlegL').innerHTML=`Bar height = age · oldest: <b>${B[k].n}</b>, ${maxA.toLocaleString()} yrs`;
+  M.sc.add(g);M.g=g;
 }
+const refreshMap=()=>{M?buildMap3d():drawPlan()};
 function drawPlan(){
   const Wd=mapEl.clientWidth,H=mapEl.clientHeight,pad=26,c=city(),B=D();
   const lats=B.map(b=>b.lat),lons=B.map(b=>b.lon);
@@ -388,7 +403,7 @@ function drawPlan(){
 }
 msvg.addEventListener('click',e=>{const g=e.target.closest('.mk');if(g)select(+g.dataset.i)});
 msvg.addEventListener('keydown',e=>{const g=e.target.closest('.mk');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.dataset.i)}});
-const roMap=new ResizeObserver(()=>{drawPlan();LM&&LM.invalidateSize()});roMap.observe(mapEl);
+const roMap=new ResizeObserver(()=>{if(!M)drawPlan()});roMap.observe(mapEl);
 
 /* ---------- 3D ---------- */
 const stage=$('#stage'),labels=$('#labels');
@@ -547,21 +562,21 @@ function init3d(){
 
 /* ---------- selection ---------- */
 function setHash(){try{history.replaceState(null,'','#'+city().id+'/'+D()[cur].id)}catch(e){}}
-function select(i){cur=(i+D().length)%D().length;renderInfo();renderTL();drawPlan();lmMarkers(false);show(cur);setHash()}
+function select(i){cur=(i+D().length)%D().length;renderInfo();renderTL();refreshMap();show(cur);setHash()}
 function setCity(c,i){
   if(c!==ci){prevCi=ci;ci=c}
   cur=i||0;const C=city();document.documentElement.style.setProperty('--or',C.acc);
   $('#ctName').textContent=C.n;$('#ctSub').textContent=C.B.length+' historic buildings';
-  tlRange();renderSpain();renderInfo();renderTL();drawPlan();lmMarkers(true);
+  tlRange();renderSpain();renderInfo();renderTL();refreshMap();
   if(scene){show(cur);if(prevCi!==null&&!reduce&&ctl){off0(1.9);warp=70}}
   setHash();
 }
 function off0(k){const v=cam.position.clone().sub(ctl.target).multiplyScalar(k);cam.position.copy(ctl.target).add(v)}
 $('#prev').onclick=()=>select(cur-1);$('#next').onclick=()=>select(cur+1);
-addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,.leaflet-container'))return;if(e.key==='ArrowRight')select(cur+1);if(e.key==='ArrowLeft')select(cur-1)});
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,.m3'))return;if(e.key==='ArrowRight')select(cur+1);if(e.key==='ArrowLeft')select(cur-1)});
 function fromHash(){const [c,b]=decodeURIComponent(location.hash.slice(1)).split('/');let k=CITIES.findIndex(x=>x.id===c);if(k<0){k=0;const v=CITIES[0].B.findIndex(x=>x.id===c);return[0,v<0?0:v]}const j=CITIES[k].B.findIndex(x=>x.id===b);return[k,j<0?0:j]}
 addEventListener('hashchange',()=>{const [k,j]=fromHash();if(k!==ci||j!==cur)setCity(k,j)});
-initLeaflet();const [k0,j0]=fromHash();ci=k0;setCity(k0,j0);init3d();
+initMap3d();const [k0,j0]=fromHash();ci=k0;setCity(k0,j0);init3d();
 }
 </script>
 
